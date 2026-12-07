@@ -1,6 +1,6 @@
 # Contributing
 
-fabreak is a set of Markdown files that route to other plugins' skills. Changes are small and reviewable.
+fabreak is a set of Markdown files: agents under `agents/`, the router and entries under `skills/`. Changes are small and reviewable.
 
 ## Before a pull request
 
@@ -26,8 +26,10 @@ fabreak is a set of Markdown files that route to other plugins' skills. Changes 
 
 - English only, in every file.
 - Examples use fictional generic projects: "a todo API", "a legacy invoicing app". No real project, client, organization or person names, no home paths, no private links.
-- Skills are invoked, never copied. An entry names `plugin:skill` and the argument fabreak passes; the skill's body stays in its own plugin.
-- Follow mattpocock-skills:writing-for-agents and superpowers:writing-skills: positive phrasing, one source of truth per rule, every step ends on a completion criterion.
+- One source of truth per rule: how a role works lives in its `agents/<role>.md`; when and in what order lives in the entry or in `skills/fabreak/*.md`. An entry points at an agent's section instead of repeating it.
+- fabreak depends on no other skill plugin. Claude Code's built-in skills (`code-review`, `security-review`, `update-config`) are the only skills it invokes.
+- Write for a reader on the team: plain words, positive phrasing, and every step ends on a completion criterion ("Done when ...").
+- An agent file stays readable in one sitting and ends with its result format.
 
 ## The forbidden-word guard
 

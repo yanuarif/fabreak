@@ -7,25 +7,27 @@ disable-model-invocation: true
 
 # closing
 
-Entry `closing` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `closing` as the argument, then its rules for every entry. `board.md`, `loop.md` and `hosting.md` are in that folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `closing` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `closing` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
 Handover of a delivered product to a client: e2e evidence, the client's UAT sign-off, a closing note, access.
 
-Two kinds of check, never mixed: an **e2e scenario** is run by an agent or a test runner, and its output is evidence; **UAT** (user acceptance testing) is done by the client or a real user, and its result is a sign-off. An e2e run is never reported as UAT.
+Two kinds of check, never mixed: an **e2e scenario** is run by the QA Engineer or a test runner, and its output is evidence; **UAT** (user acceptance testing) is done by the client or a real user, and its result is a sign-off. An e2e run is never reported as UAT.
 
 ## Steps
 
-1. superpowers:writing-plans: a closing plan with one task per feature: the e2e scenario (steps, expected result, the command or script that runs it), the evidence to capture, and the UAT script the client follows (steps, expected result, who signs off). One card per task (board.md). Done when every feature has both.
-2. Per card, e2e: superpowers:verification-before-completion runs the e2e scenario; its output (summary lines, screenshots) goes to `evidence/closing/<feature>/e2e/`. Done when the scenario passes and its evidence is committed.
-3. Per card, UAT: the card stops with the UAT script until the owner reports the client's result. The result goes to `evidence/closing/<feature>/uat.md`: who tested, when, pass or fail per step, notes, sign-off. A failed step becomes a `fix` card. Done when the client signed off.
-4. Closing note: `docs/closing-note.md` with what was delivered, what was deferred, how to run and deploy, and where the e2e evidence and the UAT sign-offs live.
-5. mattpocock-skills:wizard for access: transfer or revoke repo, hosting, store and cloud access; the owner performs it.
+1. **Features** — The list of delivered features, from the specs and the ticked plans. The owner confirms it in one interview round. Done when the list is confirmed.
+2. **Scenarios and scripts** — The permission round (board.md), then one `fabreak:qa-engineer` per feature, at most three at once, with `isolation: "worktree"` (it opens a PR or MR from the branch `closing-<feature>`), with the feature, its spec, how to run the product, and the instruction to write the e2e scenario and the UAT script (`agents/qa-engineer.md`, steps 1 and 3). The CTO shows the owner every scenario and script as one interview round; changes go back to the same QA agent. Done when the owner approved them.
+3. **e2e** — The same QA agents run their scenarios and save the evidence to `evidence/closing/<feature>/e2e/` (step 2 of their file). A failing scenario becomes a `fix`. Done when every scenario passes and its evidence is committed.
+4. **UAT** — The CTO gives the owner the UAT scripts for the client and waits. The owner's report of the client's result goes to the same QA agent, which writes `evidence/closing/<feature>/uat.md` exactly as reported. A failed step becomes a `fix`. Done when the client signed off every feature.
+5. **Merge** — Each QA branch through loop.md from step 2, with the code review alone. Done when every branch is merged.
+6. **Closing note** — `fabreak:product-manager` writes `docs/closing-note.md`: what was delivered, what was deferred, how to run and deploy, and where the e2e evidence and the UAT sign-offs live. Commit it. Done when the commit exists.
+7. **Access** — board.md, Owner steps: transfer or revoke repo, hosting, store and cloud access. Done when the owner reports each step done.
 
 ## Artifacts
 
-The closing plan, `evidence/closing/<feature>/e2e/` and `uat.md` per feature, `docs/closing-note.md`.
+`evidence/closing/<feature>/e2e/`, `uat-script.md` and `uat.md` per feature, `docs/closing-note.md`.
 
 ## Stop asking when
 
@@ -33,4 +35,4 @@ The owner has approved the e2e scenarios and the UAT scripts.
 
 ## Done when
 
-Every closing card is Done with its e2e evidence and the client's UAT sign-off, the closing note is committed, and the wizard reports access handled.
+Every feature has passing e2e evidence and the client's UAT sign-off on the default branch, the closing note is committed, and the owner reports access handled.

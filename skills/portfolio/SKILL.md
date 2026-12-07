@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # portfolio
 
-Opens the portfolio: one live, read-only page across the repositories listed in `~/.claude/fabreak/repos.md`, served by `${CLAUDE_PLUGIN_ROOT}/scripts/plan-board.py --portfolio` on 127.0.0.1. Each repository is a row: the plan its board would open, Done/total, running cards (In progress or Review), median lead and load-bearing findings, from the same plan, git and PR reads as `/fabreak:board`. A row opens that repository's board, served by the same process. `bootstrap` and `new` add the repository they set up to `repos.md`; the owner adds others as `- /path/to/repo` lines.
+Opens the portfolio: one live, read-only page across the repositories listed in `~/.claude/fabreak/repos.md`, served by `${CLAUDE_PLUGIN_ROOT}/scripts/plan-board.py --portfolio` on 127.0.0.1. Each repository is a row: the plan its board would open, Done/total, running tasks (In progress or Review), median lead and load-bearing findings, from the same plan, git and PR reads as `/fabreak:board`. A row opens that repository's board, served by the same process. `bootstrap` and `new` add the repository they set up to `repos.md`; the owner adds others as `- /path/to/repo` lines.
 
 ## Steps
 

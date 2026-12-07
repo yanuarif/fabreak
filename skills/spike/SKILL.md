@@ -7,19 +7,19 @@ disable-model-invocation: true
 
 # spike
 
-Entry `spike` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `spike` as the argument, then its rules for every entry. `board.md`, `loop.md` and `hosting.md` are in that folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `spike` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `spike` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
-A feasibility or design question that only throwaway code answers, inside a time box. Called from brainstorming (`new`, `feature`) or on its own.
+A feasibility or design question that only throwaway code answers, inside a time box. Called from discovery (`new`, `feature`) or on its own.
 
 ## Steps
 
-1. Write the question and the time box (hours, at most one day) as the first line of one card brief. The branch is `spike/<question-slug>`.
-2. mattpocock-skills:research when a primary source may answer it without code; findings to `docs/research/`. A settled answer skips to step 4.
-3. mattpocock-skills:prototype: the logic branch for a state model, the UI branch for a screen. For UI, the design step (`design.md`, next to the router) sets the visual direction once the variations exist: one artboard per variation on one canvas, and the owner picks one; done when the pick and the canvas URL are written for step 4. Throwaway and marked as such.
-4. mattpocock-skills:domain-modeling: the answer becomes an ADR in `docs/adr/` with the decision, the alternatives tried, and the spike's evidence, with the canvas URL and the picked artboard for a UI question.
-5. Archive the branch: `git tag archive/spike-<slug> <branch>`, then delete the branch. In the plan, put the ADR path next to the tasks it affects and add "spike archived: `archive/spike-<slug>`".
+1. **Question** — Write the question and the time box (hours, at most one day) in one line. Done when the owner has both.
+2. **Lookup** — When a primary source may answer it without code, an engineer looks it up read-only (`agents/fullstack-engineer.md`, Other work); findings to `docs/research/`. A settled answer skips to step 4.
+3. **Prototype** — The permission round (board.md), then one `fabreak:fullstack-engineer` in a worktree with the spike instruction: branch `spike/<question-slug>`, the time box, throwaway. For a UI question, the design step (`design.md`) runs once the variations exist: one artboard per variation on one canvas, and the owner picks one. Done when the engineer reports what the prototype proved, and for UI the pick and the canvas URL are written.
+4. **ADR** — Dispatch `fabreak:product-manager`: the answer becomes an ADR in `docs/adr/` with the decision, the alternatives tried and the spike's evidence, with the canvas URL and the picked artboard for a UI question. Commit it. Done when the commit exists.
+5. **Archive** — `git tag archive/spike-<slug> spike/<slug>` and push the tag, then `git worktree remove <engineer's worktree>` and delete the branch. In the plan, put the ADR path next to the tasks it affects and add "spike archived: `archive/spike-<slug>`".
 
 ## Artifacts
 

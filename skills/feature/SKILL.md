@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # feature
 
-Entry `feature` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `feature` as the argument, then its rules for every entry. `board.md`, `loop.md` and `hosting.md` are in that folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `feature` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `feature` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
@@ -15,11 +15,12 @@ A change to a repo that has `CONTEXT.md` and no open plan for this change. Named
 
 ## Steps
 
-1. `--grill` only: mattpocock-skills:grilling on the feature.
-2. superpowers:brainstorming, narrowed to this feature. It reads `CONTEXT.md` and `docs/adr/` (when present) first so the design uses the project's terms, and writes `docs/superpowers/specs/<date>-<feature>-design.md`, committed by brainstorming itself; fabreak's step 3 follows. The design step: once the owner picks an approach and before the spec is written, `design.md`, next to the router, runs when the feature has screens; done when the owner approved the canvas and the spec has a Screens section with its URL and artboards.
-3. mattpocock-skills:domain-modeling: new terms into `CONTEXT.md`, decisions into `docs/adr/`. A spec that introduces no term and no decision skips this step.
-4. superpowers:writing-plans: `docs/superpowers/plans/<date>-<feature>.md`. A task that builds or changes a screen names the canvas URL and its artboards from the Screens section.
-5. board.md: the card round, then one card per task.
+1. **Discovery** — The CTO reads `CONTEXT.md` and `docs/adr/` (when present) so the questions use the project's terms, then interviews the owner in plain chat until no decision is open: what changes, for whom, what stays, edge cases, out of scope. Each round asks every open question at once, numbered, with the CTO's recommended answer beside each. `--grill`: the CTO also challenges each answer (cost, risk, a simpler option) before accepting it. Done when no question is open.
+2. **Approach** — Two or three approaches with a recommendation; the owner picks one. Done when one is picked.
+3. **Design** — `design.md` when the feature has screens. Done when the owner approved the canvas, or no screens was said.
+4. **Spec and domain** — Dispatch `fabreak:product-manager` with the owner's answers verbatim, the picked approach and the Screens from step 3. It writes `docs/superpowers/specs/<date>-<feature>-design.md`, and new terms and decisions into `CONTEXT.md` and `docs/adr/` (none when the spec introduces none). The CTO shows the owner the spec as an interview round; changes go back to the same agent. Commit on the default branch. Done when the owner approved and the commit exists.
+5. **Plan** — The same Product Manager writes `docs/superpowers/plans/<date>-<feature>.md`; a task that builds or changes a screen names the canvas URL and its artboards. Commit it. Done when the plan is committed.
+6. **Build** — board.md: the permission round, then dispatch; each task runs loop.md.
 
 ## Artifacts
 
@@ -27,8 +28,8 @@ The spec (with its Screens section and canvas when the feature has screens), the
 
 ## Stop asking when
 
-The spec's last section is approved.
+The spec is approved.
 
 ## Done when
 
-The plan is committed on the default branch and every task has a card. Code is written only by a card in run state.
+The plan is committed on the default branch and every task is ticked or has a running or waiting engineer. Code is written only by an engineer.
