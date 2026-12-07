@@ -1,12 +1,13 @@
 # Fixtures
 
-Three small synthetic repos for dry-running fabreak entries. They are plain directories, not git repos.
+Four small synthetic repos for dry-running fabreak entries. They are plain directories, not git repos.
 
 | Fixture | State | Entries to dry-run |
 |---|---|---|
 | `new-empty` | nothing but a `.gitkeep` | `new` |
-| `greenfield-with-plan` | `CONTEXT.md`, a spec, a plan with unchecked tasks, a tiny todo API | `feature` |
-| `legacy-no-context` | a legacy invoicing module with one passing test, no `CONTEXT.md` | `fix`, `takeover` |
+| `greenfield-with-plan` | a brief, Sprint 01's PRD and plan with unchecked tasks, a TRD, a tiny todo API | `feature`, `fix`, `replan` |
+| `legacy-layout` | the same todo API laid out for fabreak 0.10: `CONTEXT.md`, `docs/superpowers/specs/` and `docs/superpowers/plans/` | `migrate` |
+| `legacy-no-context` | a legacy invoicing module with one passing test, no brief | `fix`, `takeover` |
 
 ## Running a dry run
 

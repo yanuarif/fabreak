@@ -7,23 +7,23 @@ disable-model-invocation: true
 
 # spike
 
-Entry `spike` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `spike` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `spike` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `spike` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `documents.md`, `sprint.md`, `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
-A feasibility or design question that only throwaway code answers, inside a time box. Called from discovery (`new`, `feature`) or on its own.
+A feasibility or design question that only throwaway code answers, inside a time box. Called from the brief Q&A, Sprint 0, a TRD that meets a question only code answers, or on its own.
 
 ## Steps
 
 1. **Question** — Write the question and the time box (hours, at most one day) in one line. Done when the owner has both.
 2. **Lookup** — When a primary source may answer it without code, an engineer looks it up read-only (`agents/fullstack-engineer.md`, Other work); findings to `docs/research/`. A settled answer skips to step 4.
 3. **Prototype** — The permission round (board.md), then one `fabreak:fullstack-engineer` in a worktree with the spike instruction: branch `spike/<question-slug>`, the time box, throwaway. For a UI question, the design step (`design.md`) runs once the variations exist: one artboard per variation on one canvas, and the owner picks one. Done when the engineer reports what the prototype proved, and for UI the pick and the canvas URL are written.
-4. **ADR** — Dispatch `fabreak:product-manager`: the answer becomes an ADR in `docs/adr/` with the decision, the alternatives tried and the spike's evidence, with the canvas URL and the picked artboard for a UI question. Commit it. Done when the commit exists.
-5. **Archive** — `git tag archive/spike-<slug> spike/<slug>` and push the tag, then `git worktree remove <engineer's worktree>` and delete the branch. In the plan, put the ADR path next to the tasks it affects and add "spike archived: `archive/spike-<slug>`".
+4. **ADR** — Dispatch `fabreak:fullstack-engineer` in the main checkout (`agents/fullstack-engineer.md`, TRD): the answer becomes an ADR in `docs/adr/` with the decision, the alternatives tried and the spike's evidence (the canvas URL and the picked artboard for a UI question), and a row in the TRD's Decisions table. Before the first TRD exists (brief Q&A, Sprint 0), the ADR numbers from `0002`, since `0001` is the stack's, and Sprint 0's first TRD enters its row. The owner approves it as an interview round; record commit. Done when the commit exists.
+5. **Archive** — `git tag archive/spike-<slug> spike/<slug>` and push the tag, then `git worktree remove <engineer's worktree>` and delete the branch. In the ADR, add "spike archived: `archive/spike-<slug>`"; when a running plan is affected, note the ADR next to its tasks.
 
 ## Artifacts
 
-`docs/adr/NNNN-<decision>.md`, `docs/research/` when used, the canvas for a UI question, the archive tag, the plan note.
+`docs/adr/NNNN-<decision>.md`, `docs/research/` when used, the TRD's Decisions row, the canvas for a UI question, the archive tag.
 
 ## Stop asking when
 
@@ -31,4 +31,4 @@ The question and the time box are written. Inside the box the spike runs on its 
 
 ## Done when
 
-The ADR is committed, the branch is archived, and the plan names the ADR.
+The ADR and the TRD row are committed and the branch is archived.

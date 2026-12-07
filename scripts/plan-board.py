@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan board: a read-only, live kanban view of docs/superpowers/plans/*.md.
+"""Plan board: a read-only, live kanban view of docs/plans/*.md.
 
 Usage: plan-board.py [--root DIR] [--port N] [--verbose] [--watch-pid PID]
        plan-board.py --portfolio [--repos FILE] [--port N] [--verbose] [--watch-pid PID]
@@ -31,7 +31,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from urllib.request import urlopen
 
-PLAN_DIR = Path("docs") / "superpowers" / "plans"
+PLAN_DIR = Path("docs") / "plans"
 PROGRESS_FILE = "fabreak-steps.md"
 TASK_RE = re.compile(r"^### Task (\d+): (.+?)\s*$")
 STEP_RE = re.compile(r"^- \[([ xX/-])\] (.*)$")
@@ -45,7 +45,7 @@ HEX_TAIL_RE = re.compile(r"-[0-9a-f]{6}$")
 NUMBER_RE = re.compile(r"^(?:task-?)?0*(\d+)(?:-|$)", re.IGNORECASE)
 METRICS_RE = re.compile(r"^Metrics:\s*(.*)$")
 DURATION_RE = re.compile(r"^(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?$")
-API = 5
+API = 6
 GIT_TIMEOUT = 5
 GH_TIMEOUT = 15
 PING_EVERY = 15
@@ -688,7 +688,7 @@ PAGE = r"""<!doctype html>
     if (d.work !== null && d.work !== undefined) chip("work " + fmt(d.work), d.running ? "running" : "", "first step to merge" + live);
     return row;
   }
-  const EMPTY = "no plan found under docs/superpowers/plans";
+  const EMPTY = "no plan found under docs/plans";
   const NESTED = /^\/r\/[0-9a-f]{8}\/$/.test(location.pathname);
   const params = new URLSearchParams(location.search);
   const state = {
@@ -1577,7 +1577,7 @@ def healthz(port):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Serve a live, read-only board of docs/superpowers/plans, "
+    ap = argparse.ArgumentParser(description="Serve a live, read-only board of docs/plans, "
                                              "or with --portfolio one page across the repositories in a repos file.")
     ap.add_argument("--root", default=".", help="repository root (default: current directory)")
     ap.add_argument("--port", type=int, help="port on 127.0.0.1 (default: derived from the root path; "

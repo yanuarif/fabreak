@@ -4,10 +4,10 @@ The CTO runs a plan's tasks by dispatching one `fabreak:fullstack-engineer` per 
 
 ## Record commits
 
-Every commit the CTO makes (spec, `CONTEXT.md`, ADRs, plan, ticks, triage log, release notes) is a record commit, and it reaches the remote's default branch at once, so engineers branch from a default branch that holds the plan and squash merges never diverge from local history:
+Every commit the CTO makes (inputs, brief, PRD, TRD, ADRs, plan, ticks, triage log, release notes) is a record commit, and it reaches the remote's default branch at once, so engineers branch from a default branch that holds the plan and squash merges never diverge from local history:
 
-1. Checkout: the main checkout, `main="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)"`, used as `git -C "$main"`. It must be on the default branch with a clean `git status --porcelain`; otherwise one question to the owner. The CTO's own session folder may be an app worktree on another branch: it commits nothing there.
-2. Before: `git -C "$main" pull --ff-only` (with a remote).
+1. Checkout: the main checkout, `main="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)"`, used as `git -C "$main"`. It must be on the default branch, clean apart from open drafts (documents a specialist wrote there that are not committed yet); anything else is one question to the owner. A record commit names its paths, `git -C "$main" add -- <paths> && git -C "$main" commit -m "<message>" -- <paths>`, so a tick never takes a draft with it. The CTO's own session folder may be an app worktree on another branch: it commits nothing there.
+2. Before: `git -C "$main" pull --ff-only` (with a remote). When it refuses because an incoming commit changes a file that has an open draft: `git -C "$main" stash push -m fabreak-draft-<date> -- <draft paths>`, pull, find the entry's hash with `git -C "$main" stash list --format='%H %gs'`, `stash apply <hash>`, then drop that entry; a conflict goes back to the draft's author with both versions.
 3. Commit, then `git -C "$main" push origin <default>`. Without a remote, the commit stays local.
 4. A push the host rejects (branch protection): `git -C "$main" switch -c records-<date>-<slug>`, push it, open a PR or MR (hosting.md), merge it once CI is green or never started (loop.md, Merge, gate a; no review: records hold only the owner's approved text and the CTO's ticks), then `git -C "$main" switch <default> && git -C "$main" fetch origin && git -C "$main" reset --keep origin/<default>`.
 
@@ -27,10 +27,10 @@ The CTO picks each engineer's model from its task. A mechanical task (the plan n
 
 ## Dispatch
 
-Run `date -u +%Y-%m-%dT%H:%MZ` once before the first dispatch of a round: that is `Started` for every task of the round. Then, in plan order, for each unchecked task whose dependencies are all ticked, while fewer than three engineers are running: the Agent tool with `subagent_type: "fabreak:fullstack-engineer"`, `isolation: "worktree"`, `description` = the task's title (subagents run in the background; the CTO is notified when each one finishes), `model` as Tier says. The message carries, in this order:
+Run `date -u +%Y-%m-%dT%H:%MZ` once before the first dispatch of a round: that is `Started` for every task of the round. Then, in plan order, for each unchecked task whose dependencies are all ticked, while fewer than three engineers are running: the Agent tool with `subagent_type: "fabreak:fullstack-engineer"` (`"fabreak:qa-engineer"` for a task with `Agent: qa-engineer`), `isolation: "worktree"`, `description` = the task's title (subagents run in the background; the CTO is notified when each one finishes), `model` as Tier says. The message carries, in this order:
 
 1. The task's full text from the plan, verbatim (steps, files, seam, canvas). For an entry without a plan: the entry's own brief (the bug report with its seam, the module and its seam, the breaking-change list, the page list).
-2. The task number, the spec path and the plan path, when they exist.
+2. The task number, and the paths of the brief, the PRD, the TRD and the plan, when they exist.
 3. The entry, the repository root, the default branch, and the fabreak skills folder (for `hosting.md`).
 4. The git permissions from the round. Merge is never the engineer's.
 5. `Started: <time>` and `Tier: <cheaper (model id), mechanical: <files> | CTO's (model id), <the design choice left>>`.
@@ -47,6 +47,7 @@ When a task's PR or MR merges (loop.md, Merge):
 
 1. Remove the engineer's worktree and local branch (`git worktree remove <path>`, `git branch -D <branch>`; the host already deleted the remote one). Then, as a record commit, tick the task (`- [x]` on its steps), and add its metrics under the task's last step after one blank line: `Metrics: lead <d> · work <d> · review <n> · load-bearing <n> · tier <model id>` (loop.md, Metrics). Commit message: "Tick <task title>".
 2. Dispatch every waiting task whose dependencies are now all ticked, in plan order, while fewer than three engineers run.
+3. When the plan's last task is ticked: `sprint.md`, Review, then Retro.
 
 For an entry without a plan the merged PR or MR is the record. Done when every task is ticked or has a running or waiting engineer.
 
