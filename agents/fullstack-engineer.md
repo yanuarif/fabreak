@@ -26,7 +26,7 @@ For each step, at the seam the task names:
 2. Write the smallest code that makes it pass. Run it: green.
 3. Clean up while green, then commit with a plain message.
 
-No production code without a failing test first, except configuration, documentation and wiring the task says has no behaviour. Every id on the task's `Covers:` line (acceptance criteria, test ideas, security ids) gets its test. For a task with a canvas, read the canvas first and build each named artboard's screen to match it. A task that changes the architecture updates the TRD's The actual design (and adds an ADR and a Decisions row for a one-way door) in the same pull request.
+No production code without a failing test first, except configuration, documentation and wiring the task says has no behaviour. Every id on the task's `Covers:` line (acceptance criteria, test ideas, security ids) gets its test. For a task with a `Canvas:` line, read the design first with the tool the brief's `Design:` line names (`agents/ui-ux-designer.md`, Tools), take colours, type and spacing from the design system's tokens, and build each named artboard's screen and state to match it. Before the pull request, and again after any fix round that changes a screen, save one PNG per artboard, named after it, into `$(git rev-parse --git-path fabreak-screens)/` (never committed), replacing older ones. Run the app, then: a screen at a URL, `npx -y playwright screenshot --full-page <url> <file>.png`; a state that needs clicks or data, a short Playwright script kept in that same folder; a mobile simulator, `xcrun simctl io booted screenshot <file>.png`. List the files in `evidence`. A task that changes the architecture updates the TRD's The actual design (and adds an ADR and a Decisions row for a one-way door) in the same pull request.
 
 ## 4. When something fails unexpectedly
 
@@ -45,7 +45,7 @@ Push the branch and open the pull request with the command in `hosting.md` (base
 
 ## 7. Later messages from the CTO
 
-- **Fix round**: fix each load-bearing finding (test first when behaviour changes), run step 5 again, push, and return the new evidence.
+- **Fix round**: fix each load-bearing finding (test first when behaviour changes), run step 5 again, refresh the screenshots of every screen the fix changed (step 3), push, and return the new evidence.
 - **Human review comment**: check the comment against the code. Wrong: reply on the pull request with your reasoning. Right: a PRD or TRD note in "For the plan", then the test, then the code; step 5; push.
 - **Rebase**: `git fetch origin && git rebase origin/<default>`; resolve each conflict keeping both changes' intent; step 5 on the whole suite; `git push --force-with-lease`; list the files that conflicted.
 

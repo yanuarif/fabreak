@@ -18,7 +18,7 @@ Read `docs/brief.md` (its Terms are the words you use), the PRDs of earlier spri
 
 - Description, Problem, Why, Success, Audience: one short paragraph each, in plain words. Success is measurable.
 - User stories: `As a <user>, I want <action>, so that <benefit>.`, each with acceptance criteria that an observer can check (`AC1.1`). "Fast", "easy" and "secure" are not criteria; a number or an observable result is.
-- What: each flow as numbered steps. When the sprint has screens, leave a `Screens:` line for the CTO, who fills it from the canvas.
+- What: each flow as numbered steps. When the sprint has screens, leave the section with its heading: the UI/UX Designer writes the flows and the Screens.
 - Scope: in, and explicitly out.
 - Size: about three to eight stories, demoable in one sitting. A row that needs more goes back to the CTO with a proposed split, each part a vertical slice a user can use.
 

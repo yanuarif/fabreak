@@ -39,7 +39,7 @@ Notes:
 ## Scope and non-goals
 ## Constraints                      <deadline, budget, platforms, regulation, data location, who maintains it>
 ## Assumptions and risks            <each with how and when it gets validated>
-## Stack                            <template (stack, URL, cloned commit) or none; profile (name, lines adopted) or none; ADR 0001>
+## Stack                            <template (stack, URL, cloned commit) or none; profile (name, lines adopted) or none; ADR 0001; `Design: <tool> · design system <reference>` for a product with a UI>
 ## Roadmap
 | Sprint | Goal (one sentence) | Vertical slice | PRD |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Brief: docs/brief.md · Roadmap row: <n> · Status: draft | approved <date> | ac
 As a <user>, I want <action>, so that <benefit>.
 Acceptance criteria:
 - AC1.1 <observable, testable statement>
-## What                             <flows as numbered steps; Screens: canvas URL, one line per artboard, approval date>
+## What                             <flows as numbered steps; Screens: the design reference, one line per artboard, approval date (both by the designer when the sprint has screens)>
 ## Scope                            <in, and explicitly out>
 ## Test ideas                       <QA; abuse cases from the Security Engineer>
 | Id | Story | Idea | Kind (normal, edge, negative, abuse) |
@@ -141,7 +141,7 @@ Files: <every file this task creates or changes>
 Seam: <the function or endpoint the tests go through, and the test file>
 Covers: <story ids, test idea ids, security ids: US1, T1, T3, S2>
 Agent: qa-engineer                <only on QA's e2e task; every other task goes to the Fullstack Engineer>
-Canvas: <URL and artboard names, only for a task with a screen>
+Canvas: <the design reference and artboard names, only for a task with a screen>
 
 - [ ] **Step 1: Failing test: <behaviour>**
 - [ ] **Step 2: Minimal implementation**
