@@ -59,7 +59,7 @@
 <g><rect x="440" y="256" width="360" height="68" rx="7" fill="#fff" stroke="#1d2420" stroke-width="1.6"/>
 <text x="450" y="269" class="b" fill="#1d2420">CTO</text>
 <text x="450" y="285" class="t">migrate</text>
-<text x="450" y="300" class="d">docs/superpowers/ and CONTEXT.md moved to</text>
+<text x="450" y="300" class="d">a repo from fabreak 0.10 or earlier moved to</text>
 <text x="450" y="314" class="d">brief, PRD, TRD, ADRs and docs/plans/</text>
 </g>
 <g><rect x="840" y="172" width="360" height="68" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
