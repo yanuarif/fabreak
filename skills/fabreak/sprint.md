@@ -1,0 +1,57 @@
+# Sprint
+
+How a product moves from the owner's idea to accepted increments. Templates are in `documents.md`; dispatch, tier and ticking in `board.md`; one task's build and review in `loop.md`.
+
+A sprint is not a time box. **One sprint = one PRD**, from the owner's approval to the owner accepting a usable increment. It is sized by what the owner can review in one sitting: about three to eight user stories, a plan of at most about ten tasks. A PRD larger than that is split, and each part is still a vertical slice a user can use. Scope locks when the PRD is approved: a new idea during the sprint goes to the brief's roadmap; `replan` is only for something that blocks the running sprint. A client who needs a fixed rhythm (a demo every Friday) sets the date of the sprint review, not the size of the sprint.
+
+## Brief
+
+The CTO writes the brief from a Q&A with the owner. Only the owner's decisions are asked.
+
+1. **Input** — The CTO offers the input template (`documents.md`, Input). The owner's reply is saved verbatim to `docs/inputs/<date>-<slug>.md`, read back and compared with the message. Done when the file matches the message.
+2. **Rounds** — The CTO reads the input (and, when they exist, the code, the brief and the TRD), then asks every open question in one message: grouped by the brief's sections, numbered, at most about ten, ordered by how much the answer changes the roadmap, each with the CTO's recommended answer and a one-line reason. The owner answers by number ("1–6 ok, 7: …"). Later rounds ask only what an answer opened. Not asked: technical choices (the CTO recommends them), facts someone can look up (an engineer or the Product Manager looks them up), and what only real users can answer (written as an assumption with its risk and the sprint that validates it). `--grill`: the CTO challenges each answer (cost, risk, a simpler option) before accepting it. Done when every section of the brief has an answer, an assumption or a deliberate "parked".
+3. **Draft** — The CTO writes `docs/brief.md` (`documents.md`, Brief), the roadmap included: one row per sprint, each a vertical slice. One-way-door needs that later sprints bring (multi-tenancy, offline, a second platform) are named in the brief so Sprint 0 designs for them. The Decision log holds every answer verbatim; Terms holds every domain word the answers used. Done when every section is filled.
+4. **Approval** — An interview round: the summary, the roadmap, and "approve, or what changes". Record commit. Done when the owner approved and the commit exists.
+
+A brief changes later only through its Changes section, approved by the owner at a sprint review or when a new request extends the roadmap.
+
+## Sprint 0: foundation
+
+New products only, after the brief is approved.
+
+1. **Stack** — The CTO builds a shortlist of two or three stacks: first the owner's templates (`~/.claude/fabreak/templates.md`) and stack profiles (`~/.claude/fabreak/stacks/`), a new stack only when the brief's constraints rule those out. Each is scored on: fit to the product's shape, the brief's constraints, who maintains it after handover, how well agents work in it (types, a fast test runner, strong conventions, a popular ecosystem, one repository), hosting and operating cost, and whether a template or profile exists. Unsettled facts go to an engineer as a read-only lookup; a question only code answers becomes a `spike`. The owner picks in the question tool: one option per stack with its reason, main risk and template or profile, the CTO's recommendation first. Done when the owner picked.
+2. **Template** — When the picked stack has a template: `git clone --depth 1` into a new `mktemp -d` folder, copy every file except `.git` into the repository root, keeping each file the repository already has, delete the folder, and make one record commit `Start from the <stack> template` naming the URL, the cloned commit and each path kept. A failed clone: one line with git's error, then continue without a template. Done when the commit exists or no template applies.
+3. **First TRD** — Dispatch `fabreak:fullstack-engineer` with the brief, the stack, the profile and the instruction to write `docs/trd.md` and ADR `0001-stack` (`agents/fullstack-engineer.md`, TRD). The Actual design covers the whole roadmap's one-way doors and leaves the rest to later sprints. Then `fabreak:security-engineer` adds the system-level threat model to its Security section (`agents/security-engineer.md`, Threat model). The CTO reviews it (default kept unless a driver requires otherwise, clear seams, every one-way door with its ADR). Done when both results are `done` and the review has no gap.
+4. **Approval** — An interview round: the TRD's summary, the stack and each decision in plain words (what, cost, risk, how hard to reverse). Record commit with the brief's Stack section filled. Done when the owner approved.
+5. **Bootstrap** — The `bootstrap` entry; the Security Engineer's audit covers the template's dependencies. Done when bootstrap is done.
+
+## Planning
+
+For sprint `<NN>`, the next roadmap row.
+
+1. **PRD draft** — Dispatch `fabreak:product-manager` with the brief, the roadmap row and the owner's words for this sprint (`agents/product-manager.md`, PRD). When the sprint has screens, the design step (`design.md`) runs on the draft's user stories, and the CTO writes the Screens into the PRD's What section. Done when the draft exists, with its Screens when there are any.
+2. **Test ideas** — Dispatch `fabreak:qa-engineer` on the PRD draft (`agents/qa-engineer.md`, Test ideas). Acceptance criteria it finds ambiguous or untestable go back to the Product Manager, or to the owner through the CTO. Done when every story has test ideas and no criterion is flagged.
+3. **PRD approval** — An interview round: the PRD's summary, the stories, the canvas and its artboards when there are screens, and "approve, or what changes". Record commit. Done when the owner approved.
+4. **TRD sprint design** — Dispatch `fabreak:fullstack-engineer` to add `## Sprint <NN> design` to the TRD, with ADRs for any one-way door (`agents/fullstack-engineer.md`, TRD). Done when the result is `done`.
+5. **Security, then test levels** — One after the other, since both write the TRD and QA needs the abuse cases: first `fabreak:security-engineer` threat-models the sprint's design, adds abuse cases to the PRD's Test ideas and the list of what must be tested to the TRD's Security section; a design problem it finds goes back to the engineer. Then `fabreak:qa-engineer` gives every test idea, abuse cases included, a level and a seam in the TRD's Testing strategy. Done when both are `done`.
+6. **TRD approval** — The CTO reviews the sprint design, then an interview round with the owner on the TRD's summary, any new decision in plain words, and the abuse cases added to the approved PRD. Record commit of the TRD, its ADRs and the PRD. Done when the owner approved.
+7. **Plan** — Dispatch `fabreak:product-manager` to write `docs/plans/sprint-<NN>-<slug>.md` (`documents.md`, Plan): every task with its `Covers:` line, and QA's e2e task last with `Agent: qa-engineer`. Record commit. Done when the plan is committed.
+
+## Build
+
+board.md: the permission round, then dispatch; each task runs loop.md. QA's e2e task is dispatched like any other once the tasks it depends on have merged, to `fabreak:qa-engineer` (board.md, Dispatch; `agents/qa-engineer.md`, E2e). When the last task is ticked, Review starts (board.md, Done). Done when every task is ticked.
+
+## Review
+
+1. **Evidence** — Dispatch `fabreak:qa-engineer` with `isolation: "worktree"`: it runs the e2e suite and an exploratory session against the default branch and reports each test idea passed or failed with its evidence, committed on `sprint-<NN>-evidence` in a PR or MR (`agents/qa-engineer.md`, Sprint review). The CTO merges that PR at gate (a) alone, as a record (board.md, Record commits, step 4). Done when every e2e and exploratory test idea has a result and the evidence is merged.
+2. **Demo** — The CTO shows the owner, as one interview round: per user story, what was built, the evidence (e2e lines, screenshots, a preview URL when one exists), and the test ideas that failed. The owner accepts or rejects each story. A rejected story becomes a `fix` or goes back to the roadmap. Done when the owner answered for every story.
+
+## Retro
+
+The CTO, after the review:
+
+1. **TRD** — Dispatch `fabreak:fullstack-engineer` to fold the sprint's design into The actual design and move the section to History. Done when the result is `done`.
+2. **Retro note** — Under the plan's last task, a `## Retro` section: the sprint's metrics summed from the tasks' `Metrics:` lines, what went wrong (review rounds, escalations, failed test ideas), and each lesson with where it went: `CLAUDE.md`, the stack profile at release, or a change to an agent file proposed to the owner.
+3. **Brief** — Changes the sprint taught (an assumption proved wrong, a roadmap row to move) go into the brief's Changes section and are approved by the owner with the next PRD.
+4. **Commit** — The PRD's Status line becomes `accepted <date>`; record commit of the TRD, the plan, the brief and the PRD. Done when the commit exists.
+5. **Release** — One question in the question tool: release now (the `release` entry), or bundle with the next sprint. Done when the owner chose.

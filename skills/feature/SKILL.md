@@ -1,35 +1,31 @@
 ---
 name: feature
-description: "fabreak entry: a change to a repo that has CONTEXT.md."
+description: "fabreak entry: the next sprint of a product that has a brief."
 argument-hint: "[--grill] [request]"
 disable-model-invocation: true
 ---
 
 # feature
 
-Entry `feature` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `feature` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `feature` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `feature` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `documents.md`, `sprint.md`, `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
-A change to a repo that has `CONTEXT.md` and no open plan for this change. Named without `CONTEXT.md`: one question first, whether `takeover` was meant.
+A product that has `docs/brief.md` and no open plan: the request is the next roadmap row, or a change the owner asks for now. Named without a brief: one question first, whether `takeover` (code present) or `migrate` (a legacy layout) was meant.
 
 ## Steps
 
-1. **Discovery** — The CTO reads `CONTEXT.md` and `docs/adr/` (when present) so the questions use the project's terms, then interviews the owner in plain chat until no decision is open: what changes, for whom, what stays, edge cases, out of scope. Each round asks every open question at once, numbered, with the CTO's recommended answer beside each. `--grill`: the CTO also challenges each answer (cost, risk, a simpler option) before accepting it. Done when no question is open.
-2. **Approach** — Two or three approaches with a recommendation; the owner picks one. Done when one is picked.
-3. **Design** — `design.md` when the feature has screens. Done when the owner approved the canvas, or no screens was said.
-4. **Spec and domain** — Dispatch `fabreak:product-manager` with the owner's answers verbatim, the picked approach and the Screens from step 3. It writes `docs/superpowers/specs/<date>-<feature>-design.md`, and new terms and decisions into `CONTEXT.md` and `docs/adr/` (none when the spec introduces none). The CTO shows the owner the spec as an interview round; changes go back to the same agent. Commit on the default branch. Done when the owner approved and the commit exists.
-5. **Plan** — The same Product Manager writes `docs/superpowers/plans/<date>-<feature>.md`; a task that builds or changes a screen names the canvas URL and its artboards. Commit it. Done when the plan is committed.
-6. **Build** — board.md: the permission round, then dispatch; each task runs loop.md.
+1. **Roadmap** — The request matches the next roadmap row: that row is this sprint. A request the roadmap does not hold: save the owner's words to `docs/inputs/<date>-<slug>.md`, run a short Q&A round on it (`sprint.md`, Brief, step 2), and propose the brief's change: a new row (or a split into several, each a vertical slice), placed in the order the owner picks. The change goes into the brief's Changes section on the owner's approval; record commit. Done when this sprint's roadmap row exists and is approved.
+2. **Sprint** — `sprint.md`: Planning, Build, Review and Retro for that row. A sprint whose design needs a one-way door Sprint 0 did not plan for gets its ADR and the owner's approval in Planning step 6.
 
 ## Artifacts
 
-The spec (with its Screens section and canvas when the feature has screens), the plan, and any new entries in `CONTEXT.md` and `docs/adr/`.
+The input and the brief's Changes section when the roadmap changed, the sprint's PRD and plan, the TRD's sprint design and any new ADRs, the sprint's evidence and retro.
 
 ## Stop asking when
 
-The spec is approved.
+The roadmap row, the PRD and the TRD are approved; then the sprint review.
 
 ## Done when
 
-The plan is committed on the default branch and every task is ticked or has a running or waiting engineer. Code is written only by an engineer.
+The sprint's review is done and its retro committed. Code is written only by engineers and QA.

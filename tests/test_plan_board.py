@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "greenfield-with-plan"
-FIXTURE_PLAN = FIXTURE / "docs" / "superpowers" / "plans" / "2026-10-01-todo-api.md"
+FIXTURE_PLAN = FIXTURE / "docs" / "plans" / "sprint-01-todo-api.md"
 
 
 def load_module():
@@ -31,8 +31,8 @@ pb = load_module()
 class ParsePlan(unittest.TestCase):
     def test_fixture_plan(self):
         board = pb.parse_plan(FIXTURE_PLAN.read_text(encoding="utf-8"))
-        self.assertEqual(board["title"], "Todo API Implementation Plan")
-        self.assertEqual(board["goal"], "The todo API from the spec, test-first.")
+        self.assertEqual(board["title"], "Sprint 01 Plan")
+        self.assertEqual(board["goal"], "The todo API from the PRD, test-first.")
         self.assertEqual([t["number"] for t in board["tasks"]], [1, 2, 3])
         self.assertEqual(board["tasks"][0]["title"], "createTodo and listTodos")
         self.assertEqual(board["tasks"][0]["status"], "done")
@@ -232,7 +232,7 @@ class Markers(unittest.TestCase):
 
     def test_doing_step_keeps_the_plan_open(self):
         with tempfile.TemporaryDirectory() as tmp:
-            plans = Path(tmp) / "docs" / "superpowers" / "plans"
+            plans = Path(tmp) / "docs" / "plans"
             plans.mkdir(parents=True)
             (plans / "2026-10-01-a.md").write_text("# A\n\n### Task 1: A\n\n- [/] a\n", encoding="utf-8")
             (plans / "2026-10-02-b.md").write_text("# B\n\n### Task 1: B\n\n- [x] b\n- [-] c\n", encoding="utf-8")
@@ -285,7 +285,7 @@ class GitSource(unittest.TestCase):
     def test_worktree_with_a_commit_is_in_progress(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "repo"
-            plans = repo / "docs" / "superpowers" / "plans"
+            plans = repo / "docs" / "plans"
             plans.mkdir(parents=True)
             (plans / "2026-10-21-demo.md").write_text(PLAN_TEXT, encoding="utf-8")
             git(repo, "init", "-q", "-b", "main")
@@ -309,7 +309,7 @@ class GitSource(unittest.TestCase):
     def test_uncommitted_tick_in_a_number_named_worktree(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "repo"
-            plans = repo / "docs" / "superpowers" / "plans"
+            plans = repo / "docs" / "plans"
             plans.mkdir(parents=True)
             (plans / "2026-10-21-demo.md").write_text(PLAN_TEXT, encoding="utf-8")
             git(repo, "init", "-q", "-b", "main")
@@ -317,7 +317,7 @@ class GitSource(unittest.TestCase):
             git(repo, "commit", "-q", "-m", "plan")
             wt = Path(tmp) / "wt"
             git(repo, "worktree", "add", "-q", "-b", "feat/02-short-a1b2c3", str(wt))
-            wt_plan = wt / "docs" / "superpowers" / "plans" / "2026-10-21-demo.md"
+            wt_plan = wt / "docs" / "plans" / "2026-10-21-demo.md"
             wt_plan.write_text(PLAN_TEXT.replace("- [ ] two", "- [x] two\n- [ ] three"), encoding="utf-8")
 
             git_data = pb.read_git(repo)
@@ -337,7 +337,7 @@ class GitSource(unittest.TestCase):
     def test_progress_file_in_the_private_git_folder(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "repo"
-            plans = repo / "docs" / "superpowers" / "plans"
+            plans = repo / "docs" / "plans"
             plans.mkdir(parents=True)
             (plans / "2026-10-21-demo.md").write_text(PLAN_TEXT, encoding="utf-8")
             git(repo, "init", "-q", "-b", "main")
@@ -368,7 +368,7 @@ class GitSource(unittest.TestCase):
     def test_metrics_from_the_progress_file_until_the_plan_has_a_line(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "repo"
-            plans = repo / "docs" / "superpowers" / "plans"
+            plans = repo / "docs" / "plans"
             plans.mkdir(parents=True)
             plan = plans / "2026-10-21-demo.md"
             plan.write_text(PLAN_TEXT, encoding="utf-8")
@@ -405,7 +405,7 @@ class EventStream(unittest.TestCase):
     def test_first_event_then_one_per_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            plans = root / "docs" / "superpowers" / "plans"
+            plans = root / "docs" / "plans"
             plans.mkdir(parents=True)
             plan = plans / "2026-10-21-demo.md"
             plan.write_text(PLAN_TEXT, encoding="utf-8")
@@ -461,22 +461,22 @@ class PortFor(unittest.TestCase):
 class LoadBoard(unittest.TestCase):
     def test_fixture_root(self):
         board = pb.load_board(FIXTURE)
-        self.assertEqual(board["plan"], "2026-10-01-todo-api.md")
-        self.assertEqual(board["plans"], ["2026-10-01-todo-api.md"])
+        self.assertEqual(board["plan"], "sprint-01-todo-api.md")
+        self.assertEqual(board["plans"], ["sprint-01-todo-api.md"])
         self.assertEqual(board["errors"], {})
         self.assertEqual(board["root"], str(FIXTURE.resolve()))
         self.assertEqual([t["status"] for t in board["tasks"]], ["done", "backlog", "backlog"])
 
     def test_unknown_plan_falls_back_to_default(self):
         board = pb.load_board(FIXTURE, "nope.md")
-        self.assertEqual(board["plan"], "2026-10-01-todo-api.md")
+        self.assertEqual(board["plan"], "sprint-01-todo-api.md")
 
     def test_summary(self):
         text = ("# P\n\n### Task 1: A\n\n- [x] one\n\nMetrics: lead 3h · work 1h · review 2 · load-bearing 3 · tier claude-opus-5-5\n\n"
                 "### Task 2: B\n\n- [x] two\n\nMetrics: lead 1h · work 30m · review 1 · load-bearing 0 · tier claude-sonnet-5-5\n\n"
                 "### Task 3: C\n\n- [ ] three\n")
         with tempfile.TemporaryDirectory() as tmp:
-            plans = Path(tmp) / "docs" / "superpowers" / "plans"
+            plans = Path(tmp) / "docs" / "plans"
             plans.mkdir(parents=True)
             (plans / "2026-10-21-demo.md").write_text(text, encoding="utf-8")
             board = pb.load_board(tmp)
@@ -563,12 +563,12 @@ class Server(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(ctype.startswith("application/json"))
         board = json.loads(body)
-        self.assertEqual(board["plan"], "2026-10-01-todo-api.md")
+        self.assertEqual(board["plan"], "sprint-01-todo-api.md")
         self.assertEqual([t["status"] for t in board["tasks"]], ["done", "backlog", "backlog"])
 
     def test_api_board_with_plan_query(self):
         _, _, body = self.get("/api/board?plan=2026-10-01-todo-api.md")
-        self.assertEqual(json.loads(body)["plan"], "2026-10-01-todo-api.md")
+        self.assertEqual(json.loads(body)["plan"], "sprint-01-todo-api.md")
 
     def test_healthz(self):
         status, _, body = self.get("/healthz")
@@ -588,7 +588,7 @@ class Server(unittest.TestCase):
         self.assertIn('"api/stop"', html)
         self.assertNotIn('"/api/', html)
         self.assertIn('id="summary"', html)
-        self.assertIn("no plan found under docs/superpowers/plans", html)
+        self.assertIn("no plan found under docs/plans", html)
 
     def test_not_found(self):
         from urllib.error import HTTPError
@@ -620,7 +620,7 @@ METRICS_PLAN = ("# Demo\n\n### Task 1: A\n\n- [x] one\n\nMetrics: lead 3h · rev
 
 
 def plans_repo(root, text=PLAN_TEXT):
-    plans = Path(root) / "docs" / "superpowers" / "plans"
+    plans = Path(root) / "docs" / "plans"
     plans.mkdir(parents=True)
     (plans / "2026-10-21-demo.md").write_text(text, encoding="utf-8")
     return Path(root).resolve()
@@ -799,7 +799,7 @@ class PortfolioServer(unittest.TestCase):
         self.assertEqual(len(read_data(stream, "portfolio")["rows"]), 1)
         self.repos.write_text(f"- {self.repo}\n- {self.other}\n", encoding="utf-8")
         read_until(stream, lambda snap: len(snap["rows"]) == 2)
-        plan = self.other / "docs" / "superpowers" / "plans" / "2026-10-21-demo.md"
+        plan = self.other / "docs" / "plans" / "2026-10-21-demo.md"
         plan.write_text(PLAN_TEXT.replace("- [ ] one", "- [x] one"), encoding="utf-8")
         read_until(stream, lambda snap: len(snap["rows"]) == 2 and snap["rows"][1]["done"] == 1)
         stream.close()

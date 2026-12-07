@@ -4,11 +4,11 @@ One task, from the engineer's dispatch to its tick in the plan. The CTO runs thi
 
 ## Steps
 
-1. **Build** — The `fabreak:fullstack-engineer` dispatched as board.md, Dispatch, says works its task in its own worktree: branch, progress file, test first, verify, pull request (`agents/fullstack-engineer.md`). The CTO waits for its result; a `needs-owner` result goes to the owner and back to the same agent. Done when the result is `done` with a PR or MR URL and every evidence line has exit code 0.
+1. **Build** — The engineer dispatched as board.md, Dispatch, says (the Fullstack Engineer, or QA for the e2e task) works its task in its own worktree: branch, progress file, test first, verify, pull request (`agents/fullstack-engineer.md`). The CTO waits for its result; a `needs-owner` result goes to the owner and back to the same agent. Done when the result is `done` with a PR or MR URL and every evidence line has exit code 0 (QA's e2e task: a failing idea is marked as an expected failure naming its finding, and after the merge the CTO turns each finding into a `fix`).
 2. **Review** — Three checks on the same diff, each by someone other than the engineer:
    - **Code review**: the CTO invokes Claude Code's built-in `code-review` skill with the PR number as the target (the branch name where the host has no PR numbers). Findings rated `important` are load-bearing; `nit` and `pre_existing` are cosmetic.
-   - **Spec check**: the CTO reads the diff against the task text (or the bug report, the breaking-change list, or "`tests/` unchanged" for a refactor): every step is there, nothing outside the task changed, and a task with a canvas matches its artboards. A gap is load-bearing.
-   - **Security**: `fabreak:security-engineer` with the engineer's worktree path, the branch, the PR and the merge-base (`git merge-base origin/<default> <branch>`) (`agents/security-engineer.md`); it runs beside the code review. `critical` and `high` findings are load-bearing; `medium` and `low` are cosmetic.
+   - **Spec check**: the CTO reads the diff against the task text (or the bug report, the breaking-change list, or "`tests/` unchanged" for a refactor): every step is there, every id on the task's `Covers:` line has its test and that test is green in the evidence (a task without `Covers:`, from a plan written before fabreak 0.11, is read against the PRD its plan names, as a whole), nothing outside the task changed, a task with a canvas matches its artboards, and a diff that changes the architecture updates the TRD's The actual design, with an ADR and a Decisions row for a one-way door. A gap is load-bearing.
+   - **Security**: `fabreak:security-engineer` with the engineer's worktree path, the branch, the PR, the merge-base, the task's `Covers:` line and the TRD's path (`git merge-base origin/<default> <branch>`) (`agents/security-engineer.md`); it runs beside the code review. `critical` and `high` findings are load-bearing; `medium` and `low` are cosmetic.
 
    docs-only runs the code review alone. A diff under about 200 lines may run the security engineer with `model: "sonnet"`. Each run of this step adds 1 to the task's review count and its load-bearing findings to its load-bearing count; the CTO writes both into the engineer's progress file (`git -C <worktree> rev-parse --git-path fabreak-steps.md`) so the board shows them live. Done when every check has reported.
 3. **Fix round** — Load-bearing findings go to the same engineer (`SendMessage` to its agent id) in one message, each with file, line and the reviewer's words. The engineer fixes, verifies and pushes; then step 2 again, limited to the changed files. The CTO adds the review result and the cosmetic findings to the PR or MR description (`gh pr edit --body-file`, or the host's equivalent). A task with load-bearing findings after two fix rounds goes to the owner (agents/cto.md, Escalate). Done when the last run of step 2 has no load-bearing finding and no commit is newer than it.
@@ -19,7 +19,7 @@ One task, from the engineer's dispatch to its tick in the plan. The CTO runs thi
 
 ### The plan file
 
-The plan belongs to the CTO. An engineer never edits it: parallel branches that each edit the plan conflict at merge. A finding about the plan (a wrong split, a surprise in the code, a follow-up task) comes back under `for_the_plan` and in the PR or MR body under "For the plan"; the CTO records it when it ticks the task. Done when `git diff <merge-base> <branch> --stat -- docs/superpowers/plans` is empty.
+The plan belongs to the CTO. An engineer never edits it: parallel branches that each edit the plan conflict at merge. A finding about the plan (a wrong split, a surprise in the code, a follow-up task) comes back under `for_the_plan` and in the PR or MR body under "For the plan"; the CTO records it when it ticks the task. Done when `git diff <merge-base> <branch> --stat -- docs/plans` is empty.
 
 ### Metrics
 
@@ -41,7 +41,7 @@ Another task merged first and the branch no longer merges cleanly. The CTO pulls
 
 ### Human review comment
 
-A comment on the PR or MR goes to the same engineer with the comment verbatim. The engineer checks it against the code and either replies with reasoning or fixes it (spec, then test, then code); then step 2 on the changed files. Done when every comment has a commit or a reasoned reply.
+A comment on the PR or MR goes to the same engineer with the comment verbatim. The engineer checks it against the code and either replies with reasoning or fixes it (a PRD or TRD note, then the test, then the code); then step 2 on the changed files. Done when every comment has a commit or a reasoned reply.
 
 ### Lessons
 
@@ -49,4 +49,4 @@ A gotcha a task taught goes into `CLAUDE.md` in that task's PR or MR, or in a do
 
 ### Cross-repo
 
-One spec, one plan, tasks in several repos, each task naming the tasks it depends on. A task waits until its dependency has merged in the other repository; the CTO of that repository tells this one, which dispatches it. Verification that needs a specific machine (a mobile end-to-end run) stays on that machine; the task names it. Done when the waiting task's dependency is Done.
+One brief, one PRD and plan per sprint, tasks in several repos, each task naming the tasks it depends on. A task waits until its dependency has merged in the other repository; the CTO of that repository tells this one, which dispatches it. Verification that needs a specific machine (a mobile end-to-end run) stays on that machine; the task names it. Done when the waiting task's dependency is Done.
