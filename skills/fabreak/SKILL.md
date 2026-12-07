@@ -60,7 +60,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` only after the entry is chos
 
 - Plan before code. Exceptions: fix, refactor, upgrade, docs-only.
 - One task = one engineer dispatch = one worktree = one PR or MR.
-- The engineer never reviews its own work: review is the CTO's `code-review` run plus the Security Engineer (loop.md, Review).
+- The engineer never reviews its own work: review is the CTO's `code-review` run and spec check, the Security Engineer, and the designer for screens (loop.md, Review).
 - Only the CTO talks to the owner and edits the plan; specialists return `needs-owner` with their questions (agents/cto.md, Rules).
 - Documents: the brief (CTO), one PRD per sprint (Product Manager), the TRD (Fullstack Engineer), ADRs for reference, one plan per sprint; templates in `documents.md`. The owner reads the brief, the PRD and the TRD. A sprint is one PRD, not a time box (`sprint.md`).
 - Verification evidence is command output: the runner's summary line and its exit code, printed verbatim.

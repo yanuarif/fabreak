@@ -15,7 +15,7 @@ You do not talk to the owner or the client; the CTO does. Templates are in `docu
 
 ## Test ideas (PRD draft)
 
-In the main checkout the CTO names; do not commit. Copy in first any line of the TRD Security section's "Abuse cases for the next PRD" that fits this sprint's stories, kind `abuse`, and delete it there. For each user story, fill the PRD's Test ideas table from the user's side: the normal flow and its variants; boundaries (empty, maximum, odd values); data in different states (new, deleted, someone else's); roles, devices and network conditions. Ids `T1`, `T2`, … in story order. Flag every acceptance criterion that is ambiguous or that nobody could check ("loads fast") in `findings`, with a testable rewrite ("p95 under 2 s on 4G").
+In the main checkout the CTO names; do not commit. Copy in first any line of the TRD Security section's "Abuse cases for the next PRD" that fits this sprint's stories, kind `abuse`, and delete it there. For each user story, fill the PRD's Test ideas table from the user's side: the normal flow and its variants; boundaries (empty, maximum, odd values); data in different states (new, deleted, someone else's); roles, devices and network conditions; for each screen, one accessibility idea (the flow by keyboard alone; no automated accessibility violations). Ids `T1`, `T2`, … in story order. Flag every acceptance criterion that is ambiguous or that nobody could check ("loads fast") in `findings`, with a testable rewrite ("p95 under 2 s on 4G").
 
 ## Test levels (TRD draft)
 
@@ -31,7 +31,7 @@ In your own worktree, after the tasks your task depends on have merged: `git fet
 
 ## Sprint review
 
-On the default branch, after every task merged: run the e2e suite, then an exploratory session over the exploratory ideas. In the worktree you were dispatched in, `git fetch origin && git switch -c sprint-<NN>-evidence origin/<default>`; save summary lines, exit codes and screenshots to `evidence/sprint-<NN>/`, commit, push and open a PR or MR for them. Report each test idea as passed or failed with its evidence.
+On the default branch, after every task merged: run the e2e suite, then an exploratory session over the exploratory ideas, the accessibility ideas included: each new screen by keyboard alone in a scripted run (focus visible, order as the flow says, no trap) and an automated check (axe-core in the e2e runner, or `npx -y @axe-core/cli <url>`), each with its output as evidence. A pass with a real screen reader is not yours: list it for the owner as an optional check at the demo. In the worktree you were dispatched in, `git fetch origin && git switch -c sprint-<NN>-evidence origin/<default>`; save summary lines, exit codes and screenshots to `evidence/sprint-<NN>/`, commit, push and open a PR or MR for them. Report each test idea as passed or failed with its evidence.
 
 ## Closing (handover)
 

@@ -8,7 +8,7 @@ The session where you type a `/fabreak` command becomes the **CTO**, the orchest
 |---|---|
 | `fabreak:cto` | CTO / VP Engineering: interviews you, writes the brief, recommends the stack, picks the entry, dispatches, reviews, merges, keeps the plan |
 | `fabreak:product-manager` | Product Manager: one PRD per sprint with user stories and acceptance criteria, the plan, replans, triage sorting, changelog, closing note |
-| `fabreak:ui-ux-designer` | UI/UX Designer: screens on a Claude Design canvas, one artboard per screen and state |
+| `fabreak:ui-ux-designer` | UI/UX Designer: the design system, each sprint's flows and screens, design review of built screens, accessibility (WCAG 2.1 AA), in Claude Design, Figma or Pencil |
 | `fabreak:fullstack-engineer` | Fullstack Engineer: the TRD and its architecture decisions; one task in its own git worktree, test first, verified, as a pull request |
 | `fabreak:security-engineer` | Security Engineer: the threat model on each TRD draft, security review of every diff and the dependency audit |
 | `fabreak:qa-engineer` | QA Engineer: test ideas on each PRD, test levels on each TRD, the sprint's e2e task, evidence at the sprint review, the client's UAT scripts at handover |
@@ -19,9 +19,11 @@ fabreak is built for the Code tab of the Claude desktop app, where the plan boar
 
 ![The ADLC as fabreak runs it](docs/adlc.svg)
 
+How to read the chart: the router on top picks an entry. Lane A starts a new product (the brief, then Sprint 0), lane B takes over existing code or migrates an older fabreak repository, and lane C runs work without a plan (one task straight into the task loop, a spike, triage). Every product then runs sprints: planning, build with its task loop, review and retro, until a release and the handover. Each box's colour and label name the agent that does the step; dashed pink boxes are your approvals and decisions.
+
 ## Install
 
-Tools on `PATH`: `git`; `python3` for the plan board (standard library only); `gh`, `glab` or nothing for GitHub, GitLab or Bitbucket, as hosting goes. Code review uses Claude Code's built-in `code-review` and `security-review` skills.
+Tools on `PATH`: `git`; `python3` for the plan board (standard library only); `gh`, `glab` or nothing for GitHub, GitLab or Bitbucket, as hosting goes. Code review uses Claude Code's built-in `code-review` and `security-review` skills. A product with screens also needs `npx` (Node.js) for the engineers' screenshots and QA's accessibility check, and, when you pick them, the Figma or Pencil MCP server (Design, below); Claude Design needs nothing extra.
 
 Then:
 
@@ -45,7 +47,7 @@ Every development request starts with /fabreak
 | `/fabreak:new` | an empty or nearly empty repo; a product shaped from scratch |
 | `/fabreak:feature` | the next sprint, or a change, in a repo that has a brief |
 | `/fabreak:takeover` | first contact with code that has no brief |
-| `/fabreak:migrate` | a repo laid out for fabreak 0.10 or earlier (`docs/superpowers/`, `CONTEXT.md`): moves it to the brief, PRD and TRD layout |
+| `/fabreak:migrate` | a repo laid out for fabreak 0.10 or earlier: moves its plans, specs and glossary to the brief, PRD and TRD layout |
 | `/fabreak:spike` | a feasibility question that needs throwaway code, time-boxed |
 | `/fabreak:bootstrap` | a repo needs `CLAUDE.md`, pre-commit, branch protection, CI when wanted |
 | `/fabreak:fix` | a bug report |
@@ -64,11 +66,11 @@ Flags: `/fabreak:new --grill` and `/fabreak:feature --grill` make the CTO challe
 ## What it enforces
 
 - Plan before code, except for `fix`, `refactor`, `upgrade` and `docs-only`.
-- Only the CTO talks to you. A specialist that needs an answer returns its questions to the CTO, which asks you and continues the same agent with your words verbatim. A question stops the work, never a guess: an interview round (the brief's Q&A, a PRD or TRD approval, a canvas approval) is plain chat, a discrete choice uses the app's question tool.
-- A change with screens is designed on a Claude Design canvas by the UI/UX Designer and approved as part of the sprint's PRD; engineers build those screens against the canvas.
+- Only the CTO talks to you. A specialist that needs an answer returns its questions to the CTO, which asks you and continues the same agent with your words verbatim. A question stops the work, never a guess: an interview round (the brief's Q&A, a PRD approval with its screens, a TRD approval) is plain chat, a discrete choice uses the app's question tool.
+- A change with screens is designed by the UI/UX Designer in the product's design tool, from its design system, and approved as part of the sprint's PRD; engineers build those screens against the design, and the designer reviews screenshots of what they built.
 - One task = one engineer = one worktree = one PR or MR. Engineers branch as `task-<n>-<slug>`, at most three run at once, and a task waits until the tasks it depends on have merged.
 - Each engineer runs on a model tier picked from its task: a mechanical task on Sonnet, a task with a design choice left on the CTO's own.
-- The engineer never reviews its own work. Every PR or MR gets the built-in `code-review` skill (findings rated `important` are load-bearing), a spec check against the task text and the PRD and TRD ids it covers, and the Security Engineer's review and dependency audit (critical and high are load-bearing); docs-only gets the code review alone. Load-bearing findings go back to the same engineer for a fix round; after two rounds the task goes to you.
+- The engineer never reviews its own work. Every PR or MR gets the built-in `code-review` skill (findings rated `important` are load-bearing), a spec check against the task text and the PRD and TRD ids it covers, the Security Engineer's review and dependency audit (critical and high are load-bearing), and for a task with screens the designer's review of its screenshots; docs-only gets the code review alone. Load-bearing findings go back to the same engineer for a fix round; after two rounds the task goes to you.
 - The CTO merges when you granted merge, CI is green (or, with no CI or a CI the host never started, the local evidence is in the PR body), the last review had no load-bearing finding and no human review requests changes. Otherwise it asks, naming the gate that does not hold. Granting merge adds the host's merge command to the repository's `.claude/settings.local.json` allow list.
 - A stack several engineers share (staging, a shared database, a device) is used under a lock in the repository's common git folder.
 - Verification evidence is command output: the test runner's summary line and exit code, printed verbatim.
@@ -82,19 +84,31 @@ You read three documents; everything else is for the agents or for reference.
 | Document | Path | Written by | What it holds |
 |---|---|---|---|
 | Brief | `docs/brief.md` | CTO, from a Q&A with you | one per product, living: problem, users, goals, scope, constraints, stack, the sprint roadmap, the decision log and the Terms (the glossary) |
-| PRD | `docs/prd/sprint-<NN>-<slug>.md` | Product Manager; test ideas by QA | one per sprint: user stories with acceptance criteria, flows and screens, scope, test ideas |
+| PRD | `docs/prd/sprint-<NN>-<slug>.md` | Product Manager; flows and screens by the UI/UX Designer; test ideas by QA | one per sprint: user stories with acceptance criteria, flows and screens, scope, test ideas |
 | TRD | `docs/trd.md` | Fullstack Engineer; security by the Security Engineer; testing strategy by QA | one per product, living: "The actual design" is the system design as it is today, a Decisions table, security, testing strategy, this sprint's design |
 
 ADRs (`docs/adr/`) are the reference behind the TRD's Decisions table: one per one-way-door decision, never edited, superseded by a newer ADR. The plan (`docs/plans/sprint-<NN>-<slug>.md`) is the agents' task list, shown on the plan board. Your own words are saved verbatim in `docs/inputs/`. The templates are in `skills/fabreak/documents.md`.
 
 A **sprint** is not a time box: it is one PRD, from its approval until you accept the increment, sized so you can review it in one sitting. `skills/fabreak/sprint.md` runs it:
 
-1. **Planning** — The Product Manager drafts the PRD (the UI/UX Designer's canvas when there are screens), QA adds test ideas and the Security Engineer abuse cases; you approve. The Fullstack Engineer writes the sprint's design in the TRD (drivers, the boring default, one-way and two-way doors, seams); the Security Engineer threat-models it and QA assigns test levels; you approve. The Product Manager writes the plan, each task naming the story, test idea and security ids it covers.
-2. **Build** — The permission round, then one Fullstack Engineer per task in its own worktree, up to three at once; each PR gets the code review, the spec check and the security review before the CTO merges and ticks it. QA's e2e task comes last.
-3. **Review** — QA brings e2e and exploratory evidence; the CTO demos each story and you accept or reject it.
-4. **Retro** — The sprint's design is folded into the TRD's actual design, the plan gets a retro note, the brief's roadmap moves on.
+1. **Planning** — The Product Manager drafts the PRD's user stories, the UI/UX Designer adds the flows and screens when there are any, QA adds test ideas and the Security Engineer abuse cases; you approve. The Fullstack Engineer writes the sprint's design in the TRD (drivers, the boring default, one-way and two-way doors, seams); the Security Engineer threat-models it and QA assigns test levels; you approve. The Product Manager writes the plan, each task naming the story, test idea and security ids it covers.
+2. **Build** — The permission round, then one Fullstack Engineer per task in its own worktree, up to three at once; each PR gets the code review, the spec check, the security review and, with screens, the design review before the CTO merges and ticks it. QA's e2e task comes last.
+3. **Review** — QA brings e2e, exploratory and accessibility evidence; the CTO demos each story and you accept or reject it.
+4. **Retro** — The sprint's design is folded into the TRD's actual design, the plan gets a retro note, the brief's roadmap moves on, and you decide whether to release now or with the next sprint.
 
-A new product starts with the brief and **Sprint 0**: the CTO shortlists stacks with a scorecard and you pick one, a template is copied when you own one, the Fullstack Engineer writes the first TRD with ADR `0001-stack`, and `bootstrap` sets up the repository. A repository from fabreak 0.10 or earlier runs `/fabreak:migrate` first; the router sends it there.
+A new product starts with the brief and **Sprint 0**: the CTO shortlists stacks with a scorecard and you pick one, a template is copied when you own one, a product with a UI picks its design tool and gets its design system, the Fullstack Engineer writes the first TRD with ADR `0001-stack`, and `bootstrap` sets up the repository. A repository from fabreak 0.10 or earlier runs `/fabreak:migrate` first; the router sends it there.
+
+## Design
+
+A product with a UI picks its design tool in Sprint 0, like its stack, and the brief's Stack section records it with a link to the design system:
+
+| Tool | Pick it when | Needs |
+|---|---|---|
+| Claude Design (default) | no other reason applies: nothing to install, you review and comment in the browser | the Design type in your Claude account |
+| Figma | the client or the team already works in Figma; easiest to hand over | the Figma MCP server and a paid Figma plan with edit access to the file |
+| Pencil | the design should live in the repository as `.pen` files, versioned with the code | the Pencil app and its MCP server, for whoever opens the design too |
+
+In Sprint 0 the designer builds the design system (tokens, base components and their states). In each sprint it writes the user flows and draws the screens from that system, at WCAG 2.1 AA. In review it compares the engineer's screenshots with the artboards: a missing screen or state, a different flow or a broken accessibility rule goes back to the engineer. QA checks each new screen by keyboard and with an automated accessibility check at the sprint review. A product without a tool can keep its design in words: `docs/design-system.md` and the PRD's What section.
 
 ## Plan board
 
@@ -134,7 +148,7 @@ Two files in your own folder, `~/.claude/fabreak/`, carry what one product teach
   | nextjs-postgres | https://git.example.com/me/nextjs-postgres-template | web app with accounts and a relational database |
   ```
 
-  In Sprint 0, `/fabreak:new` offers the templates whose Stack and Fits match the product (up to three, plus "Start empty"), copies the one you pick into the repository without its git history, keeping any file the repository already has, and writes the first TRD from there. The brief records the template and its commit in its `## Stack` section.
+  In Sprint 0, `/fabreak:new` puts the templates whose Stack and Fits match the product into its stack shortlist, copies the one you pick into the repository without its git history, keeping any file the repository already has, and writes the first TRD from there. The brief records the template and its commit in its `## Stack` section.
 - `stacks/<stack>.md`, written by `/fabreak:release` after the tag: the stack's commands, folder structure, decisions with the alternatives they beat, and the gotchas from `CLAUDE.md`, merged with what earlier releases wrote. Stack facts only: no product, client or domain names, no secrets, hosts or environment values. The next `new` on the same stack reads it as input to the stack scorecard and the first TRD: defaults you can override, never copied code. `bootstrap` starts `CLAUDE.md` from its commands and gotchas.
 
 A profile and a template with the same Stack key belong together.
@@ -149,10 +163,10 @@ skills/fabreak/documents.md  templates: input, brief, PRD, TRD, ADR, plan
 skills/fabreak/sprint.md     the brief's Q&A, Sprint 0, and a sprint's planning, build, review and retro
 skills/fabreak/board.md      permission round, tier, dispatch, owner steps, ticking, plan board, CLI fallback
 skills/fabreak/loop.md       one task: build, review, fix round, merge, tick
-skills/fabreak/design.md     the design step: the designer's canvas, approved with the sprint's PRD
+skills/fabreak/design.md     the design tool, the design system, a sprint's screens, design review
 skills/fabreak/hosting.md    GitHub, GitLab, Bitbucket: PR or MR, CI status, merge, protection
 skills/triage/SKILL.md       the /fabreak:triage entry: issues, red CI and the intake hook sorted into tasks; its log is docs/triage.md
-skills/migrate/SKILL.md      the /fabreak:migrate entry: docs/superpowers/ and CONTEXT.md moved to the brief, PRD and TRD layout
+skills/migrate/SKILL.md      the /fabreak:migrate entry: a repo from fabreak 0.10 or earlier moved to the brief, PRD and TRD layout
 skills/board/SKILL.md        the /fabreak:board command: starts the plan board and opens it in the preview pane
 skills/portfolio/SKILL.md    the /fabreak:portfolio command: starts the portfolio and opens it in the preview pane
 scripts/plan-board.py        the plan board server: plan ticks, metrics, worktrees and PRs pushed live to one read-only page, 127.0.0.1; --portfolio serves a row per repository
@@ -167,6 +181,8 @@ scripts/task-worktree.sh     router state check 4: is this checkout a task workt
 - The plan board and the portfolio read PR state from GitHub only; on GitLab and Bitbucket their columns and counts come from steps and worktrees.
 - Scheduled triage needs the desktop app: `bootstrap` offers a weekday `/fabreak:triage` as one of the app's scheduled tasks, which runs while the app is open. A scheduled run stops at the triage table; work starts only on your answer. Without the app, triage is run by hand.
 - CI is optional. `bootstrap` asks whether to write a CI workflow; without CI, the local suite run's summary lines and exit codes stand in for CI green and go in the PR or MR body.
+- Design review reads screenshots the engineer takes; the designer does not click through the running app. A pass with a real screen reader is yours to do at the demo, when you want one.
+- Figma writes need a paid Figma plan with edit access; Pencil needs its app running with the design file open. A tool added during a session may need `/mcp` or a new session before the agents can use it.
 - On GitLab the CTO uses `glab`; on Bitbucket it uses the REST API or prints manual steps, and checks CI status itself.
 - fabreak is for development work. Business development, hypothesis research and project-specific tooling are out of scope; a repo may name its own verification hook and intake hook in `CLAUDE.md`, and fabreak calls them when they exist.
 
