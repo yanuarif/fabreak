@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # fix
 
-Entry `fix` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `fix` as the argument, then its rules for every entry. `board.md`, `loop.md` and `hosting.md` are in that folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `fix` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `fix` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
@@ -15,11 +15,10 @@ A bug report, in a repo with or without an open plan. The bug report is the spec
 
 ## Steps
 
-1. Write the bug report as the card brief (board.md): symptom, expected behaviour, steps, environment, the error text verbatim, and the seam the regression test goes through (function and test file). One card, one worktree; `--release` cuts the worktree from the release branch. The brief names steps 2 to 5 as the card session's work; the card round (board.md) comes first, and the orchestrator stops after starting the card.
-2. superpowers:systematic-debugging: reproduce with the report's steps, then root cause. When the report's steps give no tight pass/fail signal, mattpocock-skills:diagnosing-bugs builds one first.
-3. mattpocock-skills:tdd at the seam the brief names (a brief without one earns the one question): red, with the runner's summary line showing the failure printed, then the smallest fix that makes it green, committed. This is loop.md step 2 for a fix.
-4. loop.md from step 3 (verify) through step 6, with Spec source = the bug report.
-5. `--release` only: after the merge, cherry-pick onto the default branch in a second card.
+1. **Brief** — Write the bug report: symptom, expected behaviour, steps to reproduce, environment, the error text verbatim, and the seam the regression test goes through (function and test file); find the seam in the code when the report has none. Done when every field is filled.
+2. **Dispatch** — The permission round (board.md), then one `fabreak:fullstack-engineer` (board.md, Dispatch) with the bug report as its brief and this instruction: reproduce it with the report's steps; find the root cause (`agents/fullstack-engineer.md`, step 4); write the regression test at the seam and show it red; make the smallest fix that turns it green; verify; open the PR or MR naming the root cause. `--release`: the branch is cut from the release branch, which the dispatch names. Done when the engineer's result is `done`.
+3. **Review and merge** — loop.md from step 2, with the bug report as the spec for the spec check.
+4. `--release` only: after the merge, a second engineer cherry-picks the fix onto the default branch in its own PR or MR, then loop.md from step 2.
 
 ## Artifacts
 
@@ -27,7 +26,7 @@ The regression test, the fix, the PR or MR naming the root cause.
 
 ## Stop asking when
 
-The bug reproduces. Two cases earn the one question: the report's steps do not reproduce it (what differs in the owner's environment), or the code's arithmetic and the report's expected value disagree (where the expected value comes from).
+The bug reproduces. Two cases come back from the engineer as `needs-owner`: the report's steps do not reproduce it (what differs in the owner's environment), or the code's arithmetic and the report's expected value disagree (where the expected value comes from).
 
 ## Done when
 

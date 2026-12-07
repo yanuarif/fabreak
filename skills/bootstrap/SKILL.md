@@ -7,20 +7,25 @@ disable-model-invocation: true
 
 # bootstrap
 
-Entry `bootstrap` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `bootstrap` as the argument, then its rules for every entry. `board.md`, `loop.md` and `hosting.md` are in that folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `bootstrap` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `bootstrap` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
-A repo needs `CLAUDE.md`, pre-commit and branch protection, and CI when the owner wants it: the first repo of a new product, a takeover, or an existing repo that lacks them. Runs once per repo; a second run fills only what is missing, which also lists a repository set up before the portfolio in `repos.md`. A repo that started from a template (the `new` entry's stack start) may already have some of these files: each step checks for its file first and fills only what is missing, and the CI question in step 2 is asked only when no CI file exists.
+A repo needs `CLAUDE.md`, pre-commit and branch protection, and CI when the owner wants it: the first repo of a new product, a takeover, or an existing repo that lacks them. Runs once per repo; a second run fills only what is missing, which also lists a repository set up before the portfolio in `repos.md`. A repo that started from a template (the `new` entry's stack start) may already have some of these files: each step checks for its file first and fills only what is missing, and the CI question is asked only when no CI file exists.
 
 ## Steps
 
-1. mattpocock-skills:writing-for-agents: `CLAUDE.md` with build, test, run and lint commands, the host's PR or MR rules, any stack-specific verification hook (named so loop.md step 3 finds it), and the line `Every development request starts with /fabreak`. When the `## Stack` section (`new` step 2, Record) names a stack profile, its Commands and Gotchas are the starting lines, checked against the repo before they are written.
-2. CI, optional: one question in the app's question tool, write a CI workflow or not. With CI: one workflow that runs the suite on every PR or MR, in the host's format (hosting.md): `.github/workflows/ci.yml`, `.gitlab-ci.yml`, or `bitbucket-pipelines.yml`; done when a pushed branch shows a status. Without CI: no CI file, and `CLAUDE.md` gets the line `No CI: the local suite run (loop.md step 3) stands in for CI green`; done when that line is committed.
-3. Pre-commit: a hook that runs the lint and test commands from `CLAUDE.md`. With `package.json`, husky plus lint-staged; otherwise `.githooks/pre-commit`, enabled with `git config core.hooksPath .githooks`.
-4. mattpocock-skills:wizard for the owner's steps: branch protection (hosting.md, Branch protection), CI secrets when step 2 wrote CI, any store or deploy credential. The session waits until the wizard reports done.
-5. Scheduled triage, optional: one question in the app's question tool, a weekday `triage` run (with its time) or none. In the desktop app, a yes creates a scheduled task with the app's scheduled-tasks tool: cron `<minute> <hour> * * 1-5` in local time, task id `fabreak-triage-<repository folder name>`, and a prompt that names the repository's absolute path and runs `/fabreak:triage` there. It runs while the app is open, or at its next launch. Without the app, or when the owner chose none, `CLAUDE.md` gets the line `Triage is manual: run /fabreak:triage`, and a later `bootstrap` does not ask again. Done when the scheduled task exists or `CLAUDE.md` has the manual line.
-6. Portfolio: add the repository's main checkout to `~/.claude/fabreak/repos.md`, the list `/fabreak:portfolio` reads. The common git folder's parent is the main checkout, also inside a task worktree, and the line is added only once:
+1. **Questions** — The CTO asks, in one message with the question tool: write a CI workflow or not (only when no CI file exists), and a weekday `triage` run (with its time) or none. Done when both are answered.
+2. **Files** — The permission round (board.md), then one `fabreak:fullstack-engineer` (board.md, Dispatch) on the branch `bootstrap`, then loop.md from step 2 (without a remote, the CTO runs `git -C "$main" merge --ff-only bootstrap` on the default branch instead, board.md, Record commits). The engineer writes:
+   - `CLAUDE.md`, short and plain: build, test, run and lint commands, the host's PR or MR rules, any stack-specific verification hook (named so the engineer's verify step finds it), the exclusion of `.claude/worktrees/` from the test runner, and the line `Every development request starts with /fabreak`. When the `## Stack` section (`new` step 2) names a stack profile, its Commands and Gotchas are the starting lines, checked against the repo before they are written.
+   - CI, when the owner chose it: one workflow that runs the suite on every PR or MR, in the host's format (hosting.md): `.github/workflows/ci.yml`, `.gitlab-ci.yml` or `bitbucket-pipelines.yml`. Without CI: `CLAUDE.md` gets the line `No CI: the engineer's local verify run stands in for CI green`.
+   - Pre-commit: a hook that runs the lint and test commands from `CLAUDE.md`. With `package.json`, husky plus lint-staged; otherwise `.githooks/pre-commit`, enabled with `git config core.hooksPath .githooks`.
+   - Triage none: `CLAUDE.md` gets the line `Triage is manual: run /fabreak:triage`, and a later `bootstrap` does not ask again.
+   Done when the branch is merged and the engineer's evidence shows the hook running on a commit.
+3. **Owner steps** — board.md, Owner steps: branch protection (hosting.md, Branch protection), CI secrets when CI was written, any store or deploy credential. Done when the owner reports each one done.
+4. **Scheduled triage** — When the owner chose a weekday run, in the desktop app: a scheduled task with the app's scheduled-tasks tool, cron `<minute> <hour> * * 1-5` in local time, task id `fabreak-triage-<repository folder name>`, and a prompt that names the repository's absolute path and runs `/fabreak:triage` there. It runs while the app is open, or at its next launch. Without the app: the manual line from step 2 instead. Done when the scheduled task exists or `CLAUDE.md` has the manual line.
+5. **CI check** — With CI: a pushed branch shows a status. Done when it does, or when there is no CI.
+6. **Portfolio** — Add the repository's main checkout to `~/.claude/fabreak/repos.md`, the list `/fabreak:portfolio` reads. The common git folder's parent is the main checkout, also inside a task worktree, and the line is added only once:
 
    ```bash
    root="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)"
@@ -32,12 +37,12 @@ A repo needs `CLAUDE.md`, pre-commit and branch protection, and CI when the owne
 
 ## Artifacts
 
-`CLAUDE.md`, the CI file when step 2 wrote one, the pre-commit config, the wizard script (ephemeral unless the owner keeps it in `scripts/`), and the repository's line in `~/.claude/fabreak/repos.md`, outside the repository.
+`CLAUDE.md`, the CI file when the owner chose CI, the pre-commit config, and the repository's line in `~/.claude/fabreak/repos.md`, outside the repository.
 
 ## Stop asking when
 
-The CI and triage questions are answered and the wizard has every value it needs from the owner.
+The CI and triage questions are answered and the owner's checklist has every value it needs.
 
 ## Done when
 
-CI runs on a pushed branch (or `CLAUDE.md` records that the repo has none), the hook runs on a commit, a direct push to the default branch is rejected, step 5's triage choice is in place, and `repos.md` lists the repository.
+CI runs on a pushed branch (or `CLAUDE.md` records that the repo has none), the hook runs on a commit, a direct push to the default branch is rejected, the triage choice is in place, and `repos.md` lists the repository.

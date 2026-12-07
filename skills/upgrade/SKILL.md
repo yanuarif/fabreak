@@ -7,18 +7,17 @@ disable-model-invocation: true
 
 # upgrade
 
-Entry `upgrade` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `upgrade` as the argument, then its rules for every entry. `board.md`, `loop.md` and `hosting.md` are in that folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `upgrade` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `upgrade` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
-A dependency, runtime or platform version jump. One card per jump: a major, a minor with breaking changes, a toolchain, an SDK.
+A dependency, runtime or platform version jump. One task per jump: a major, a minor with breaking changes, a toolchain, an SDK.
 
 ## Steps
 
-1. Read the upgrade's changelog or migration guide (mattpocock-skills:research when it spans several sources). The card brief lists every breaking change that touches this repo and every build target.
-2. loop.md, with step 3's verification = the whole suite plus a build of every target (each platform, each flavour) and the dependency audit (loop.md, Dependency audit); the summary line of each run is printed. Spec source = the list of breaking changes.
-3. When a build or the suite breaks: superpowers:systematic-debugging, with a red test for every behaviour change the upgrade introduced.
-4. Store or console changes (a new minimum OS, an SDK requirement, a signing change): mattpocock-skills:wizard for the owner; the session waits until it reports done.
+1. **Breaking changes** — An engineer reads the upgrade's changelog or migration guide read-only (`agents/fullstack-engineer.md`, Other work) and lists every breaking change that touches this repo and every build target (each platform, each flavour). Done when the list is written.
+2. **Upgrade** — The permission round (board.md), then one `fabreak:fullstack-engineer` with the list as its brief and this verification: the whole suite plus a build of every target, each summary line printed; a red test first for every behaviour change the upgrade introduced. Then loop.md from step 2, with the list as the spec; the Security Engineer's audit runs on every target.
+3. **Owner steps** — Store or console changes (a new minimum OS, an SDK requirement, a signing change): board.md, Owner steps. Done when the owner reports them done.
 
 ## Artifacts
 
@@ -26,7 +25,7 @@ The upgrade PR or MR, the per-target verification lines in its description.
 
 ## Stop asking when
 
-The target list and the breaking-change list are written in the brief.
+The target list and the breaking-change list are written.
 
 ## Done when
 

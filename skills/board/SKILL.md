@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # board
 
-Opens the plan board: a live, read-only kanban of `docs/superpowers/plans`, served by `${CLAUDE_PLUGIN_ROOT}/scripts/plan-board.py` on 127.0.0.1. Each task's column comes from its steps (ticked in the plan, in the task's own worktree, or in the session's progress file; `[/]` is a step in progress, `[-]` a skipped one), its worktree (git) and its PR (`gh`, GitHub only), and the page receives every change as it happens. Each card shows its metrics (tier, review rounds, load-bearing findings, lead and work time) and the header sums them for the plan. Cards are sessions (`${CLAUDE_PLUGIN_ROOT}/skills/fabreak/board.md`, State); this page is the live view of the plan.
+Opens the plan board: a live, read-only kanban of `docs/superpowers/plans`, served by `${CLAUDE_PLUGIN_ROOT}/scripts/plan-board.py` on 127.0.0.1. Each task's column comes from its steps (ticked in the plan, in the task's own worktree, or in the engineer's progress file; `[/]` is a step in progress, `[-]` a skipped one), its worktree (git) and its PR (`gh`, GitHub only), and the page receives every change as it happens. Each card shows its metrics (tier, review rounds, load-bearing findings, lead and work time) and the header sums them for the plan. Engineers work the tasks in their own worktrees (`${CLAUDE_PLUGIN_ROOT}/skills/fabreak/board.md`, Dispatch); this page is the live view of the plan.
 
 ## Steps
 
