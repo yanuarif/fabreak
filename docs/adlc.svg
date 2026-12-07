@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1310" width="1240" height="1310" role="img" aria-label="fabreak Agentic Development Lifecycle, run by a team of agents. The router makes the session the CTO and picks an entry. A new product gets a brief from the owner's Q&amp;A and Sprint 0: the stack, the design tool and design system, the first TRD with ADR 0001 and a threat model, then bootstrap. Existing code goes through takeover, and an old fabreak layout through migrate. Fix, refactor, upgrade and docs-only run one task without a plan; spike ends in an ADR; triage sorts issues into entries. Each sprint is one PRD: planning (stories, flows and screens, test ideas, owner approval; TRD sprint design, threat model, test levels, owner approval; plan with Covers ids), build (up to three engineers in worktrees, each task reviewed by code review, spec check, security and design review, merged and ticked with metrics, QA's e2e task last), review (QA evidence, owner accepts each story) and retro (TRD fold, retro note, PRD accepted, release question). Then release and closing. The owner reads the brief, the PRD and the TRD.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1310" width="1240" height="1310" role="img" aria-label="fabreak Agentic Development Lifecycle, run by a team of agents. The router makes the session the CTO and picks an entry. A new product gets a brief from the owner's Q&amp;A and Sprint 0: the stack, the design tool and design system, the first TRD with ADR 0001 and a threat model, then bootstrap. Existing code goes through takeover, and an old fabreak layout through migrate. Fix and change (a refactor, an upgrade or docs) run one task without a plan; spike ends in an ADR; triage sorts issues into entries. Each sprint is one PRD: planning (stories, flows and screens, test ideas, owner approval; TRD sprint design, threat model, test levels, owner approval; plan with Covers ids), build (up to three engineers in worktrees, each task reviewed by code review, spec check, security and design review, merged and ticked with metrics, QA's e2e task last), review (QA evidence, owner accepts each story) and retro (TRD fold, retro note, PRD accepted, release question). Then release. The owner reads the brief, the PRD and the TRD.">
 <style>
 .t { font: 600 12.5px Menlo, "SFMono-Regular", monospace; fill: #1d2420; }
 .d { font: 11px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #66706a; }
@@ -64,9 +64,9 @@
 </g>
 <g><rect x="840" y="172" width="360" height="68" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
 <text x="850" y="185" class="b" fill="#0f766e">FULLSTACK ENGINEER</text>
-<text x="850" y="201" class="t">fix · refactor · upgrade · docs-only</text>
-<text x="850" y="216" class="d">no plan: one task, one engineer, straight</text>
-<text x="850" y="230" class="d">into the task loop below</text>
+<text x="850" y="201" class="t">fix · change</text>
+<text x="850" y="216" class="d">no plan: a bug, a refactor, an upgrade or docs;</text>
+<text x="850" y="230" class="d">one task straight into the task loop below</text>
 </g>
 <g><rect x="840" y="252" width="360" height="54" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
 <text x="850" y="265" class="b" fill="#0f766e">FULLSTACK ENGINEER</text>
@@ -195,7 +195,7 @@
 <text x="800" y="543" class="b" fill="#b45309">QA ENGINEER</text>
 <text x="800" y="559" class="t">evidence</text>
 <text x="800" y="574" class="d">e2e suite, exploratory,</text>
-<text x="800" y="588" class="d">keyboard + screen reader</text>
+<text x="800" y="588" class="d">keyboard + axe-core</text>
 </g>
 <g><rect x="790" y="628" width="190" height="68" rx="7" fill="#fff" stroke="#be185d" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="800" y="641" class="b" fill="#be185d">OWNER</text>
@@ -241,25 +241,18 @@
 <text x="50" y="1154" class="d">changelog from accepted PRDs, tag;</text>
 <text x="50" y="1168" class="d">a stack profile for the next product</text>
 </g>
-<g><rect x="360" y="1110" width="300" height="68" rx="7" fill="#fff" stroke="#b45309" stroke-width="1.6"/>
-<text x="370" y="1123" class="b" fill="#b45309">QA · CTO</text>
-<text x="370" y="1139" class="t">closing</text>
-<text x="370" y="1154" class="d">e2e scenarios with evidence; the client's</text>
-<text x="370" y="1168" class="d">UAT sign-off; access handed over</text>
-</g>
 <path d="M1097,844 L1097,1100 L190,1100 L190,1108" class="ln" marker-end="url(#a)"/>
-<path d="M340,1144 L358,1144" class="ln" marker-end="url(#a)"/>
-<g><rect x="700" y="1110" width="240" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text x="710" y="1123" class="b" fill="#6b7280">SCRIPT</text>
-<text x="710" y="1139" class="t">plan board</text>
-<text x="710" y="1154" class="d">live kanban of docs/plans:</text>
-<text x="710" y="1168" class="d">steps, worktrees, PRs, metrics</text>
+<g><rect x="380" y="1110" width="400" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="390" y="1123" class="b" fill="#6b7280">SCRIPT</text>
+<text x="390" y="1139" class="t">/fabreak:board</text>
+<text x="390" y="1154" class="d">live kanban of docs/plans: steps, worktrees,</text>
+<text x="390" y="1168" class="d">PRs and metrics, in the preview pane</text>
 </g>
-<g><rect x="960" y="1110" width="240" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
-<text x="970" y="1123" class="b" fill="#6b7280">SCRIPT</text>
-<text x="970" y="1139" class="t">portfolio</text>
-<text x="970" y="1154" class="d">one row per repository,</text>
-<text x="970" y="1168" class="d">each opens its board</text>
+<g><rect x="800" y="1110" width="400" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="810" y="1123" class="b" fill="#6b7280">SCRIPT</text>
+<text x="810" y="1139" class="t">/fabreak:board --all</text>
+<text x="810" y="1154" class="d">the portfolio: one row per repository,</text>
+<text x="810" y="1168" class="d">each opens its board</text>
 </g>
 <rect x="40" y="1196" width="1160" height="100" rx="10" fill="#ffffff" stroke="#d7ddd9"/>
 <text x="56" y="1218" class="lane">Documents</text>

@@ -16,7 +16,7 @@ Run these lookups from the repository root, in order, before choosing an entry. 
 2. Test suite: a test script or test config exists; none means "absent". Green: the default branch's CI status when the remote has CI (hosting.md, Commands); with no remote, or no CI run listed for the default branch, run the suite once from the repository root and keep its summary line. Worktrees live under `.claude/worktrees/` inside the repository and most runners discover their tests too; exclude that folder in the runner's config (bootstrap adds it).
 3. Open plan: `grep -rl '^- \[ \]' docs/plans 2>/dev/null`.
 4. Task worktree: `"${CLAUDE_PLUGIN_ROOT}/scripts/task-worktree.sh" <default>` exits 0 (default branch: hosting.md); any other exit is no match.
-5. The entry, when one was named: by its command `/fabreak:<entry>`, or as the first word of this skill's argument. Flags: `--grill` (new, feature): the CTO challenges each Q&A answer before accepting it. `--release` (fix): the release branch first, then a backport.
+5. The entry, when one was named: by its command `/fabreak:<entry>`, or as the first word of this skill's argument; a first word `refactor`, `upgrade` or `docs` names `change` with that kind. Flags: `--grill` (new, feature): the CTO challenges each Q&A answer before accepting it. `--release` (fix): the release branch first, then a backport.
 
 Rows are read top-down; the first match wins.
 
@@ -24,14 +24,16 @@ Rows are read top-down; the first match wins.
 |---|---|
 | Legacy layout | migrate, whatever entry was named (its step 1 may let open tasks finish first). |
 | Brief, no TRD, the named entry is not spike or bootstrap | new, resuming at Sprint 0. |
+| Open plan, the request changes the running sprint's PRD | sprint.md, Replan, whatever entry was named, in a task worktree too. |
 | Entry named | That entry. Name any open plan in one line first, with its unchecked task count. |
 | Task worktree | loop.md, resuming this worktree's task: its PR or MR state names the step; work left on the branch goes to an engineer on this branch. |
-| Open plan, no entry named | Show the board, then the permission round and dispatch for the unchecked tasks (board.md). |
-| Sprint under review, no entry named | sprint.md, Review, then Retro. |
+| The request is a bug | fix |
+| The request is a refactor, an upgrade or docs only | change |
+| Open plan | Show the board, then the permission round and dispatch for the unchecked tasks (board.md). |
+| Sprint under review | sprint.md, Review, then Retro. |
 | No brief, no source files | new |
 | No brief, source files present | takeover |
-| Brief, no open plan, the request is a bug | fix |
-| Brief, no open plan, the request is a change | feature |
+| Brief, the request is new behaviour | feature |
 
 Two entries fit: ask one question with both entries as the answers.
 
@@ -47,18 +49,14 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` only after the entry is chos
 | spike | a feasibility question that needs throwaway code, time-boxed |
 | bootstrap | a repo needs CLAUDE.md, pre-commit, branch protection, CI when wanted |
 | fix | a bug report |
-| refactor | structure changes, behaviour stays |
-| upgrade | a dependency, runtime or platform version jump |
-| docs-only | documentation changes only |
-| replan | the running sprint's PRD changed while plan tasks remain |
+| change | one change without a plan: a refactor, a dependency or platform upgrade, or docs only |
 | release | every plan task is Done and the default branch is green |
-| closing | handover to a client: e2e evidence, UAT sign-off, access |
 | triage | issues, a red default branch or an intake hook to sort into tasks |
 | migrate | the legacy layout: fabreak 0.10 or earlier, or `docs/superpowers/` from another plugin |
 
 ## Rules for every entry
 
-- Plan before code. Exceptions: fix, refactor, upgrade, docs-only.
+- Plan before code. Exceptions: fix and change.
 - One task = one engineer dispatch = one worktree = one PR or MR.
 - The engineer never reviews its own work: review is the CTO's `code-review` run and spec check, the Security Engineer, and the designer for screens (loop.md, Review).
 - Only the CTO talks to the owner and edits the plan; specialists return `needs-owner` with their questions (agents/cto.md, Rules).
@@ -71,7 +69,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` only after the entry is chos
 ## Mechanisms
 
 - `documents.md` — the templates: input, brief, PRD, TRD, ADR, plan.
-- `sprint.md` — the brief, Sprint 0, and a sprint's planning, build, review, retro.
+- `sprint.md` — the brief, Sprint 0, and a sprint's planning, build, replan, review, retro.
 - `board.md` — record commits, permissions, dispatch, tier, ticking, owner steps, the plan board.
 - `loop.md` — one task: build, review, fix round, merge, tick.
 - `design.md` — when an entry's design step runs.

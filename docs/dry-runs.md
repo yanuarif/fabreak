@@ -217,3 +217,21 @@ Change, recorded in `docs/superpowers/specs/2026-12-07-design-tools-design.md`: 
 A fresh reviewer read the diff before the commit and found 12 defects, all fixed: design files now join the approval's record commit; a takeover, migrate or formerly UI-less product gets the tool and design system before its first screens; a plan from before 0.12 skips design review; screenshots are refreshed after each fix round and taken with Playwright or the simulator; a `words` tool covers a session with no design tool; Claude Design got read and render instructions; a spike's UI variations no longer need a PRD; QA's accessibility evidence comes from a scripted keyboard run and axe-core.
 
 No fixture run yet. Untested until a live run: the Figma and Pencil MCP servers from a background subagent, Figma's `create_new_file` landing in drafts, an engineer capturing screenshots without browser tools, and the designer reading them from another worktree's git folder.
+
+## Changes: model and effort per job
+
+Date: 2026-12-07. The owner asked how a model is chosen for each agent and task and locked four changes in one round: a model table per job for every dispatch, going up to the CTO's model when a cheaper one fails, a floor of Opus for the TRD, the threat model and the design system, and high effort for the TRD, the threat model and a fix's root cause.
+
+Change, recorded in `docs/superpowers/specs/2026-12-07-model-tiers-design.md`: `board.md`, Tier, is now a table of four rows (Floor, Judgment, Mechanical, Lookup) with a model and an effort each, a question to switch the CTO's session before a brief when it runs below Opus, and the Going up rule; `loop.md` points its reviewers and its fix round at it; the plan board shows an escalated tier as `sonnet-5-5→opus-5-5`. Version 0.13.0.
+
+A fresh reviewer read the diff before the commit and found 10 defects, all fixed: going up after a `blocked` no longer uses up a fix round, and a `blocked` from outside the work still goes to the owner; the CTO keeps the new agent's id and the new engineer continues the old one's progress file and PR tier; a dispatch that fits several rows takes the highest, so a retroactive TRD, the TRD fold and a spike's ADR are Floor work; a security review is Mechanical only for a small whole diff; Dispatch now sets `effort`.
+
+No live run yet. Untested until one: the Agent tool's `effort` on a background subagent, and the owner switching the CTO session's model mid-entry.
+
+## Changes: fewer skills
+
+Date: 2026-12-07. The owner reviewed every skill to cut what is not needed. Recorded in `docs/superpowers/specs/2026-12-07-fewer-skills-design.md`: `refactor`, `upgrade` and `docs-only` became the entry `change` with three kinds; `portfolio` became `/fabreak:board --all`; `replan` became the Replan section of `sprint.md`; `closing` and UAT were removed. 17 skills became 12. The router, `board.md`, `loop.md`, triage, the agents, the README and the chart were updated. Version 0.14.0.
+
+A fresh reviewer read the diff before the commit and found 9 defects, all fixed: a first word `refactor`, `upgrade` or `docs` now names `change` with that kind; the router says "new behaviour" for `feature` so "change" means only the entry; a request that changes the running sprint's PRD reaches Replan from any entry and from a task worktree; a bug or a `change` request is no longer swallowed by an open plan; a docs `change` gets the spec check; triage logs a `change` with its kind; the upgrade kind confirms its target list again.
+
+No fixture run yet.

@@ -74,7 +74,7 @@ Acceptance criteria:
 | Id | Story | Idea | Kind (normal, edge, negative, abuse) |
 |---|---|---|---|
 | T1 | US1 | ... | edge |
-## Changes                          <only while the sprint runs: dated, through replan>
+## Changes                          <only while the sprint runs: dated, through a replan (sprint.md)>
 ```
 
 ## TRD

@@ -49,7 +49,7 @@ Run the audit of each package manager the repository uses, when its tool is on `
 | `go.sum` | `govulncheck ./...` |
 | `Gemfile.lock` | `bundle audit check --update` |
 
-A missing tool is reported as `audit: <tool> not installed`; install nothing. Split each advisory with `git diff <merge-base> <branch> -- <manifest> <lockfile>`: a package this branch added or changed is a finding rated high; one already on the default branch goes to `for_the_plan` as an `upgrade` follow-up.
+A missing tool is reported as `audit: <tool> not installed`; install nothing. Split each advisory with `git diff <merge-base> <branch> -- <manifest> <lockfile>`: a package this branch added or changed is a finding rated high; one already on the default branch goes to `for_the_plan` as a `change (upgrade)` follow-up.
 
 ### 3. Rate
 

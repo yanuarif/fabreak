@@ -25,7 +25,7 @@ A repo needs `CLAUDE.md`, pre-commit and branch protection, and CI when the owne
 3. **Owner steps** — board.md, Owner steps: branch protection (hosting.md, Branch protection), CI secrets when CI was written, any store or deploy credential. Done when the owner reports each one done.
 4. **Scheduled triage** — When the owner chose a weekday run, in the desktop app: a scheduled task with the app's scheduled-tasks tool, cron `<minute> <hour> * * 1-5` in local time, task id `fabreak-triage-<repository folder name>`, and a prompt that names the repository's absolute path and runs `/fabreak:triage` there. It runs while the app is open, or at its next launch. Without the app: the manual line from step 2 instead. Done when the scheduled task exists or `CLAUDE.md` has the manual line.
 5. **CI check** — With CI: a pushed branch shows a status. Done when it does, or when there is no CI.
-6. **Portfolio** — Add the repository's main checkout to `~/.claude/fabreak/repos.md`, the list `/fabreak:portfolio` reads. The common git folder's parent is the main checkout, also inside a task worktree, and the line is added only once:
+6. **Portfolio** — Add the repository's main checkout to `~/.claude/fabreak/repos.md`, the list `/fabreak:board --all` reads. The common git folder's parent is the main checkout, also inside a task worktree, and the line is added only once:
 
    ```bash
    root="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)"

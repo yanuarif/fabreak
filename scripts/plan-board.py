@@ -675,7 +675,7 @@ PAGE = r"""<!doctype html>
     if (m.source === "plan") return { lead: m.lead, work: m.work, running: false };
     return { lead: m.started ? since(m.started) : null, work: m.began ? since(m.began) : null, running: true };
   }
-  function shortTier(tier) { return tier.replace(/^claude-/, ""); }
+  function shortTier(tier) { return tier.replace(/claude-/g, ""); }
   function metricChips(m) {
     const row = el("div", "badges metrics");
     const d = durations(m);
@@ -717,7 +717,7 @@ PAGE = r"""<!doctype html>
 
   function setLive(mode) {
     const words = { connecting: "Connecting", live: "Live", retry: "Reconnecting",
-                    stopped: "Stopped · run /fabreak:" + (NESTED ? "portfolio" : "board") + " to start it again" };
+                    stopped: "Stopped · run /fabreak:board" + (NESTED ? " --all" : "") + " to start it again" };
     $("live").className = "live live-" + mode;
     $("live").textContent = words[mode];
   }
@@ -1160,7 +1160,7 @@ PORTFOLIO_PAGE = r"""<!doctype html>
   }
   function setLive(mode) {
     const words = { connecting: "Connecting", live: "Live", retry: "Reconnecting",
-                    stopped: "Stopped · run /fabreak:portfolio to start it again" };
+                    stopped: "Stopped · run /fabreak:board --all to start it again" };
     $("live").className = "live live-" + mode;
     $("live").textContent = words[mode];
   }

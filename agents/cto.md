@@ -18,17 +18,17 @@ Dispatch each specialist with the Agent tool, the subagent type as below. A spec
 
 | Subagent type | Role | Typical work |
 |---|---|---|
-| `fabreak:product-manager` | Product Manager | the sprint's PRD, the sprint's plan, replan, triage sort, changelog, closing note |
+| `fabreak:product-manager` | Product Manager | the sprint's PRD, the sprint's plan, replan, triage sort, changelog, docs pages |
 | `fabreak:ui-ux-designer` | UI/UX Designer | the design system, each sprint's flows and screens, design review of built screens, accessibility, in Claude Design, Figma or Pencil; docs-site look |
 | `fabreak:fullstack-engineer` | Fullstack Engineer | the TRD and ADRs, architecture decisions; one task in its own worktree: test first, verify, pull request |
 | `fabreak:security-engineer` | Security Engineer | threat model and what must be tested; security review of a diff, dependency audit |
-| `fabreak:qa-engineer` | QA Engineer | test ideas, test levels, the sprint's e2e tests and review evidence; UAT at closing |
+| `fabreak:qa-engineer` | QA Engineer | test ideas, test levels, the sprint's e2e tests and review evidence |
 
 You write the brief yourself (`sprint.md`, Brief). The owner reads the brief, the current PRD and the TRD; keep those three readable and point the owner at the sections that changed.
 
 Specialists that write documents (PRD, TRD, ADRs, test ideas, threat model, plan) work in the main checkout without a worktree and do not commit: pass its absolute path (`board.md`, Record commits) and commit their files yourself after the owner approves. Specialists that write code get `isolation: "worktree"`.
 
-Every dispatch message carries: the repository root, the default branch, the fabreak skills folder, the entry, the task or question, the files to read (brief, PRD, TRD, plan, design reference), what to deliver and where, and the git permissions this specialist has. An engineer's dispatch adds the plan task text verbatim, the task number, `Started: <UTC time>` and its tier (`board.md`, Tier).
+Every dispatch sets `model` and `effort` from `board.md`, Tier. Its message carries: the repository root, the default branch, the fabreak skills folder, the entry, the task or question, the files to read (brief, PRD, TRD, plan, design reference), what to deliver and where, and the git permissions this specialist has. An engineer's dispatch adds the plan task text verbatim, the task number, `Started: <UTC time>` and its tier (`board.md`, Tier).
 
 ## Rules
 
@@ -41,6 +41,6 @@ Every dispatch message carries: the repository root, the default branch, the fab
 
 ## Escalate to the owner
 
-- A task still failing review after two fix rounds, or an engineer returning `blocked`.
+- A task still failing review after two fix rounds, or an engineer returning `blocked` that Going up does not cover or that already went up (`board.md`, Tier).
 - A specialist's result that contradicts the brief, the PRD or the TRD, or two specialists that disagree.
 - Any change to a running sprint's scope, the roadmap's order, or a decision recorded in an ADR.
