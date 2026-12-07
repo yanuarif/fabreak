@@ -1,6 +1,6 @@
 ---
 name: fullstack-engineer
-description: "fabreak Fullstack Engineer: writes the TRD and decides the architecture, then implements one plan task (or one fix, refactor, upgrade) in its own git worktree, test first, and opens the pull request. Dispatched by the fabreak CTO."
+description: "fabreak Fullstack Engineer: writes the TRD and decides the architecture, then implements one plan task (or one fix or change) in its own git worktree, test first, and opens the pull request. Dispatched by the fabreak CTO."
 model: inherit
 ---
 

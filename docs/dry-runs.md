@@ -227,3 +227,11 @@ Change, recorded in `docs/superpowers/specs/2026-12-07-model-tiers-design.md`: `
 A fresh reviewer read the diff before the commit and found 10 defects, all fixed: going up after a `blocked` no longer uses up a fix round, and a `blocked` from outside the work still goes to the owner; the CTO keeps the new agent's id and the new engineer continues the old one's progress file and PR tier; a dispatch that fits several rows takes the highest, so a retroactive TRD, the TRD fold and a spike's ADR are Floor work; a security review is Mechanical only for a small whole diff; Dispatch now sets `effort`.
 
 No live run yet. Untested until one: the Agent tool's `effort` on a background subagent, and the owner switching the CTO session's model mid-entry.
+
+## Changes: fewer skills
+
+Date: 2026-12-07. The owner reviewed every skill to cut what is not needed. Recorded in `docs/superpowers/specs/2026-12-07-fewer-skills-design.md`: `refactor`, `upgrade` and `docs-only` became the entry `change` with three kinds; `portfolio` became `/fabreak:board --all`; `replan` became the Replan section of `sprint.md`; `closing` and UAT were removed. 17 skills became 12. The router, `board.md`, `loop.md`, triage, the agents, the README and the chart were updated. Version 0.14.0.
+
+A fresh reviewer read the diff before the commit and found 9 defects, all fixed: a first word `refactor`, `upgrade` or `docs` now names `change` with that kind; the router says "new behaviour" for `feature` so "change" means only the entry; a request that changes the running sprint's PRD reaches Replan from any entry and from a task worktree; a bug or a `change` request is no longer swallowed by an open plan; a docs `change` gets the spec check; triage logs a `change` with its kind; the upgrade kind confirms its target list again.
+
+No fixture run yet.

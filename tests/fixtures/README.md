@@ -5,7 +5,7 @@ Four small synthetic repos for dry-running fabreak entries. They are plain direc
 | Fixture | State | Entries to dry-run |
 |---|---|---|
 | `new-empty` | nothing but a `.gitkeep` | `new` |
-| `greenfield-with-plan` | a brief, Sprint 01's PRD and plan with unchecked tasks, a TRD, a tiny todo API | `feature`, `fix`, `replan` |
+| `greenfield-with-plan` | a brief, Sprint 01's PRD and plan with unchecked tasks, a TRD, a tiny todo API | `feature`, `fix`, a replan |
 | `legacy-layout` | the same todo API laid out for fabreak 0.10: `CONTEXT.md`, `docs/superpowers/specs/` and `docs/superpowers/plans/` | `migrate` |
 | `legacy-no-context` | a legacy invoicing module with one passing test, no brief | `fix`, `takeover` |
 

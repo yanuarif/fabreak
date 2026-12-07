@@ -1,6 +1,6 @@
 ---
 name: migrate
-description: "fabreak entry: move a repository laid out for fabreak 0.10 or earlier (docs/superpowers/, CONTEXT.md) to the brief, PRD and TRD layout."
+description: "fabreak entry: move a repository laid out for fabreak 0.10 or earlier to the brief, PRD and TRD layout."
 argument-hint: "[request]"
 disable-model-invocation: true
 ---

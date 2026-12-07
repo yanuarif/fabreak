@@ -6,7 +6,7 @@
     {
       "name": "fabreak",
       "description": "Runs the Agentic Development Lifecycle with a team of agents: a CTO orchestrator, a product manager, a UI/UX designer, a fullstack engineer, a security engineer and a QA engineer.",
-      "version": "0.13.0",
+      "version": "0.14.0",
       "source": "./",
       "author": { "name": "Yanuar Arifin" }
     }

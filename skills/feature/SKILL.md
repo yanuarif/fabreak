@@ -11,7 +11,7 @@ Entry `feature` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SK
 
 ## When
 
-A product that has `docs/brief.md` and no open plan: the request is the next roadmap row, or a change the owner asks for now. Named without a brief: one question first, whether `takeover` (code present) or `migrate` (a legacy layout) was meant.
+A product that has `docs/brief.md` and no open plan: the request is the next roadmap row, or new behaviour the owner asks for now (a refactor, an upgrade or docs only is `change`). Named without a brief: one question first, whether `takeover` (code present) or `migrate` (a legacy layout) was meant.
 
 ## Steps
 

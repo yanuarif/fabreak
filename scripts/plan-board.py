@@ -717,7 +717,7 @@ PAGE = r"""<!doctype html>
 
   function setLive(mode) {
     const words = { connecting: "Connecting", live: "Live", retry: "Reconnecting",
-                    stopped: "Stopped · run /fabreak:" + (NESTED ? "portfolio" : "board") + " to start it again" };
+                    stopped: "Stopped · run /fabreak:board" + (NESTED ? " --all" : "") + " to start it again" };
     $("live").className = "live live-" + mode;
     $("live").textContent = words[mode];
   }
@@ -1160,7 +1160,7 @@ PORTFOLIO_PAGE = r"""<!doctype html>
   }
   function setLive(mode) {
     const words = { connecting: "Connecting", live: "Live", retry: "Reconnecting",
-                    stopped: "Stopped · run /fabreak:portfolio to start it again" };
+                    stopped: "Stopped · run /fabreak:board --all to start it again" };
     $("live").className = "live live-" + mode;
     $("live").textContent = words[mode];
   }

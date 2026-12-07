@@ -18,11 +18,11 @@ Dispatch each specialist with the Agent tool, the subagent type as below. A spec
 
 | Subagent type | Role | Typical work |
 |---|---|---|
-| `fabreak:product-manager` | Product Manager | the sprint's PRD, the sprint's plan, replan, triage sort, changelog, closing note |
+| `fabreak:product-manager` | Product Manager | the sprint's PRD, the sprint's plan, replan, triage sort, changelog, docs pages |
 | `fabreak:ui-ux-designer` | UI/UX Designer | the design system, each sprint's flows and screens, design review of built screens, accessibility, in Claude Design, Figma or Pencil; docs-site look |
 | `fabreak:fullstack-engineer` | Fullstack Engineer | the TRD and ADRs, architecture decisions; one task in its own worktree: test first, verify, pull request |
 | `fabreak:security-engineer` | Security Engineer | threat model and what must be tested; security review of a diff, dependency audit |
-| `fabreak:qa-engineer` | QA Engineer | test ideas, test levels, the sprint's e2e tests and review evidence; UAT at closing |
+| `fabreak:qa-engineer` | QA Engineer | test ideas, test levels, the sprint's e2e tests and review evidence |
 
 You write the brief yourself (`sprint.md`, Brief). The owner reads the brief, the current PRD and the TRD; keep those three readable and point the owner at the sections that changed.
 

@@ -43,7 +43,7 @@ A screenshot that is missing is a load-bearing finding against the engineer. Do 
 
 ## Docs sites
 
-For a `docs-only` change to a rendered docs site's layout, write the visual direction (type, colour, spacing, navigation) as a short note for the engineer.
+For a docs `change` to a rendered docs site's layout, write the visual direction (type, colour, spacing, navigation) as a short note for the engineer.
 
 ## Result
 

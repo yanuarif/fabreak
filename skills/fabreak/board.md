@@ -15,11 +15,11 @@ Done when `git -C "$main" status -sb` shows the default branch neither ahead of 
 
 ## Permission round
 
-Before the first dispatch of a plan (or of an entry without a plan: fix, refactor, upgrade, docs-only, spike), one question to the owner in the question tool: the git permissions the engineers get (commit on their branch; push and open the PR or MR) and whether the CTO may merge when every gate in loop.md, Merge, holds. It says what merge permission means: the CTO merges without asking when the gates hold, and asks when one does not. A repository whose `CLAUDE.md` prescribes a branch pattern gets one line: engineers use `task-<n>-<slug>` so the plan board can find them. Done when the owner has answered.
+Before the first dispatch of a plan (or of an entry without a plan: fix, change, spike), one question to the owner in the question tool: the git permissions the engineers get (commit on their branch; push and open the PR or MR) and whether the CTO may merge when every gate in loop.md, Merge, holds. It says what merge permission means: the CTO merges without asking when the gates hold, and asks when one does not. A repository whose `CLAUDE.md` prescribes a branch pattern gets one line: engineers use `task-<n>-<slug>` so the plan board can find them. Done when the owner has answered.
 
 **Merge permission.** When the owner grants merge, add the host's merge command to the repository's `.claude/settings.local.json` allow list through the `update-config` skill: `Bash(gh pr merge:*)` on GitHub, `Bash(glab mr merge:*)` on GitLab. Bitbucket merges through the REST API and keeps asking. Done when the allow rule is in the file, or the recap says why it is not.
 
-**Stale plan.** A plan whose unchecked tasks already exist in the code is stale: before the round, one question, `replan` to tick it or ignore it.
+**Stale plan.** A plan whose unchecked tasks already exist in the code is stale: before the round, one question, a replan (sprint.md, Replan) to tick it, or ignore it.
 
 ## Tier
 
@@ -29,7 +29,7 @@ Every dispatch, of any agent, picks its model and effort from this table and set
 |---|---|---|
 | **Floor**: writing or rewriting the TRD (Sprint 0, a sprint design, a retroactive TRD in `takeover` or `migrate`, the fold at the retro, a spike's ADR and its Decisions row), a threat model, a design system | inherit when the CTO runs on Opus or Fable; otherwise `opus` | `high` for the TRD and the threat model |
 | **Judgment**: the PRD, the plan, a replan, sprint screens, design review, test ideas and levels, QA's evidence, a code map, a breaking-change list, characterization tests, a spike, a security review of a larger diff or a whole branch, an engineer task with a design choice left, anything when in doubt | inherit | default; `high` for a `fix` engineer (root cause) |
-| **Mechanical**: an engineer task whose plan names every file and every change with no design choice left; a security review of a PR whose whole diff (merge-base to head) is under about 200 lines; the changelog and the closing note; triage sorting; QA's e2e task when the TRD's Testing strategy names every e2e idea's seam | `sonnet` | default |
+| **Mechanical**: an engineer task whose plan names every file and every change with no design choice left; a security review of a PR whose whole diff (merge-base to head) is under about 200 lines; the changelog; triage sorting; QA's e2e task when the TRD's Testing strategy names every e2e idea's seam | `sonnet` | default |
 | **Lookup**: a read-only fact outside the repository from a primary source (an API's documentation, a dependency's latest version) | `haiku` | default |
 
 The brief is written in the CTO's own session. When the CTO runs below Opus at the start of a brief, Sprint 0, `takeover` or `migrate`, one question first: switch this session to Opus or Fable (the app's model picker) and continue, or continue on the current model. Done when every dispatch names its row, model and effort in one line, and the owner answered when the question applies.
