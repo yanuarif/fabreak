@@ -99,6 +99,7 @@ class Metrics(unittest.TestCase):
         self.assertIsNone(pb.parse_duration(""))
 
     def test_plan_form(self):
+        self.assertEqual(pb.parse_metrics("tier claude-sonnet-5-5→claude-opus-5-5")["tier"], "claude-sonnet-5-5→claude-opus-5-5")
         line = "lead 3h10m · work 1h40m · review 2 · load-bearing 3 · tier claude-sonnet-5-5"
         self.assertEqual(pb.parse_metrics(line), {"lead": 190, "work": 100, "review": 2, "load_bearing": 3,
                                                   "tier": "claude-sonnet-5-5"})

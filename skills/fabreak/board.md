@@ -23,19 +23,35 @@ Before the first dispatch of a plan (or of an entry without a plan: fix, refacto
 
 ## Tier
 
-The CTO picks each engineer's model from its task. A mechanical task (the plan names every file and every change, and no design choice is left) runs with `model: "sonnet"` on the Agent call. Every other task, and every task when in doubt, omits `model` and inherits the CTO's. A CTO already on Sonnet or below omits it for every task. Done when every dispatch names its tier and the reason in one line.
+Every dispatch, of any agent, picks its model and effort from this table and sets them on the Agent call (`model`, `effort`). Models from cheapest: `haiku`, `sonnet`, `opus`, `fable`. "Inherit" omits `model`: the agent runs on the CTO's own model. Mechanical and Lookup inherit instead when the CTO already runs on their model or a cheaper one. A dispatch that fits several rows takes the highest.
+
+| Job | Model | Effort |
+|---|---|---|
+| **Floor**: writing or rewriting the TRD (Sprint 0, a sprint design, a retroactive TRD in `takeover` or `migrate`, the fold at the retro, a spike's ADR and its Decisions row), a threat model, a design system | inherit when the CTO runs on Opus or Fable; otherwise `opus` | `high` for the TRD and the threat model |
+| **Judgment**: the PRD, the plan, a replan, sprint screens, design review, test ideas and levels, QA's evidence, a code map, a breaking-change list, characterization tests, a spike, a security review of a larger diff or a whole branch, an engineer task with a design choice left, anything when in doubt | inherit | default; `high` for a `fix` engineer (root cause) |
+| **Mechanical**: an engineer task whose plan names every file and every change with no design choice left; a security review of a PR whose whole diff (merge-base to head) is under about 200 lines; the changelog and the closing note; triage sorting; QA's e2e task when the TRD's Testing strategy names every e2e idea's seam | `sonnet` | default |
+| **Lookup**: a read-only fact outside the repository from a primary source (an API's documentation, a dependency's latest version) | `haiku` | default |
+
+The brief is written in the CTO's own session. When the CTO runs below Opus at the start of a brief, Sprint 0, `takeover` or `migrate`, one question first: switch this session to Opus or Fable (the app's model picker) and continue, or continue on the current model. Done when every dispatch names its row, model and effort in one line, and the owner answered when the question applies.
+
+**Going up.** Only a dispatch on a model cheaper than the CTO's goes up, and only once:
+
+- It returns `blocked` because the work was too hard (a root cause not found, a design it could not settle): dispatch the same agent type again on the CTO's model with the same message. This is not a fix round. A `blocked` caused by something outside the work (a stack lock, a missing secret, an owner step, the host down) goes to the owner as before (agents/cto.md, Escalate).
+- Its task still has a load-bearing finding after the first fix round: the second fix round is a new dispatch on the CTO's model, with the open findings. After it, a task with a load-bearing finding goes to the owner (loop.md, Fix round).
+
+The new dispatch adds to the message: `Tier: <new model id> (going up from <old model id>: <reason>)`, the branch and the PR when they exist, and "continue the progress file: keep its counts and `began`, and set its tier to `<old>→<new>`". From then on the CTO keeps the new agent's id: fix rounds, rebases and review comments go to it, and the old agent gets no more messages. At tick, the tier is `<old>→<new>`.
 
 ## Dispatch
 
-Run `date -u +%Y-%m-%dT%H:%MZ` once before the first dispatch of a round: that is `Started` for every task of the round. Then, in plan order, for each unchecked task whose dependencies are all ticked, while fewer than three engineers are running: the Agent tool with `subagent_type: "fabreak:fullstack-engineer"` (`"fabreak:qa-engineer"` for a task with `Agent: qa-engineer`), `isolation: "worktree"`, `description` = the task's title (subagents run in the background; the CTO is notified when each one finishes), `model` as Tier says. The message carries, in this order:
+Run `date -u +%Y-%m-%dT%H:%MZ` once before the first dispatch of a round: that is `Started` for every task of the round. Then, in plan order, for each unchecked task whose dependencies are all ticked, while fewer than three engineers are running: the Agent tool with `subagent_type: "fabreak:fullstack-engineer"` (`"fabreak:qa-engineer"` for a task with `Agent: qa-engineer`), `isolation: "worktree"`, `description` = the task's title (subagents run in the background; the CTO is notified when each one finishes), `model` and `effort` as Tier says. The message carries, in this order:
 
 1. The task's full text from the plan, verbatim (steps, files, seam, canvas). For an entry without a plan: the entry's own brief (the bug report with its seam, the module and its seam, the breaking-change list, the page list).
 2. The task number, and the paths of the brief, the PRD, the TRD and the plan, when they exist.
 3. The entry, the repository root, the default branch, and the fabreak skills folder (for `hosting.md`).
 4. The git permissions from the round. Merge is never the engineer's.
-5. `Started: <time>` and `Tier: <cheaper (model id), mechanical: <files> | CTO's (model id), <the design choice left>>`.
+5. `Started: <time>` and `Tier: <model id> (<row from Tier>: <the files, for Mechanical | the design choice left or the job, otherwise>)`, with `, effort high` when Tier sets it.
 
-A task that already has a branch `task-<n>-*` (an earlier run stopped, or its PR is open) is dispatched to continue on that branch: the message names it and the PR, if any. A task whose dependencies are not ticked waits in the plan; the CTO dispatches it when they are (Done). Keep each engineer's agent id: fix rounds and review comments go to the same agent with `SendMessage`. Done when every task that can run has an engineer, and no more than three run.
+A task that already has a branch `task-<n>-*` (an earlier run stopped, or its PR is open) is dispatched to continue on that branch: the message names it and the PR, if any. A task whose dependencies are not ticked waits in the plan; the CTO dispatches it when they are (Done). Keep each engineer's agent id (after Going up, the new one): fix rounds and review comments go to the same agent with `SendMessage`. Done when every task that can run has an engineer, and no more than three run.
 
 ## Owner steps
 

@@ -675,7 +675,7 @@ PAGE = r"""<!doctype html>
     if (m.source === "plan") return { lead: m.lead, work: m.work, running: false };
     return { lead: m.started ? since(m.started) : null, work: m.began ? since(m.began) : null, running: true };
   }
-  function shortTier(tier) { return tier.replace(/^claude-/, ""); }
+  function shortTier(tier) { return tier.replace(/claude-/g, ""); }
   function metricChips(m) {
     const row = el("div", "badges metrics");
     const d = durations(m);
