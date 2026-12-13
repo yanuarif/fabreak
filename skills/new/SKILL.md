@@ -16,17 +16,17 @@ An empty or nearly empty repo; a product shaped from scratch. State: no `docs/br
 ## Steps
 
 1. **Brief** — `sprint.md`, Brief: the owner's input saved verbatim, the Q&A rounds, the brief with its roadmap, Decision log and Terms, the owner's approval. Ask about who maintains the product after handover and any platform or infrastructure the client mandates: Sprint 0 needs both. Done when the brief is approved and committed.
-2. **Sprint 0** — `sprint.md`, Sprint 0: the stack, the template, the first TRD with ADR `0001-stack` and the system-level threat model, the owner's approval, then `bootstrap`. A resumed run whose `git log` has a `Start from the` commit, or whose brief's Stack section is filled, skips the stack question. After a template copy the repository has source files and a brief, which the router reads as a product: a later session resumes with `/fabreak:new`. Done when bootstrap is done.
+2. **Sprint 0** — `sprint.md`, Sprint 0: the stack, the template, the architecture TRD with ADR `0001-stack` and the system-level threat model, the owner's approval, then `bootstrap`. A resumed run whose `git log` has a `Start from the` commit, or whose brief's Stack section is filled, skips the stack question. After a template copy the repository has source files and a brief, which the router reads as a product: a later session resumes with `/fabreak:new`. Done when bootstrap is done.
 3. **Portfolio** — Add this repository to `~/.claude/fabreak/repos.md` with the commands in `bootstrap` step 6, for every repo of the product. Done when `repos.md` lists the repository.
 4. **Sprint 1** — `sprint.md`: Planning, Build, Review and Retro for the roadmap's first row.
 
 ## Artifacts
 
-`docs/inputs/`, `docs/brief.md`, the template commit when one was picked, `docs/trd.md`, `docs/adr/0001-stack.md`, bootstrap's files, Sprint 1's PRD and plan, and the repository's line in `~/.claude/fabreak/repos.md`.
+`docs/inputs/`, `docs/brief.md`, the template commit when one was picked, `docs/trd/sprint-00-architecture.md`, `docs/adr/0001-stack.md`, bootstrap's files, Sprint 1's PRD, TRD and plan, and the repository's line in `~/.claude/fabreak/repos.md`.
 
 ## Stop asking when
 
-The brief is approved, the stack is picked and the TRD is approved; then each sprint's own approvals.
+The brief is approved, the stack is picked and the architecture TRD is approved; then each sprint's own approvals.
 
 ## Done when
 

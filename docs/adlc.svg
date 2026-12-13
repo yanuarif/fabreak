@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1310" width="1240" height="1310" role="img" aria-label="fabreak Agentic Development Lifecycle, run by a team of agents. The router makes the session the CTO and picks an entry. A new product gets a brief from the owner's Q&amp;A and Sprint 0: the stack, the design tool and design system, the first TRD with ADR 0001 and a threat model, then bootstrap. Existing code goes through takeover, and an old fabreak layout through migrate. Fix and change (a refactor, an upgrade or docs) run one task without a plan; spike ends in an ADR; triage sorts issues into entries. Each sprint is one PRD: planning (stories, flows and screens, test ideas, owner approval; TRD sprint design, threat model, test levels, owner approval; plan with Covers ids), build (up to three engineers in worktrees, each task reviewed by code review, spec check, security and design review, merged and ticked with metrics, QA's e2e task last), review (QA evidence, owner accepts each story) and retro (TRD fold, retro note, PRD accepted, release question). Then release. The owner reads the brief, the PRD and the TRD.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1310" width="1240" height="1310" role="img" aria-label="fabreak Agentic Development Lifecycle, run by a team of agents. The router makes the session the CTO and picks an entry. A new product gets a brief from the owner's Q&amp;A and Sprint 0: the stack, the design tool and design system, the architecture TRD with ADR 0001 and a threat model, then bootstrap. Existing code goes through takeover, and an old fabreak layout through migrate. Fix and change (a refactor, an upgrade or docs) run one task without a plan; spike ends in an ADR; triage sorts issues into entries. Each sprint is one PRD: planning (stories, flows and screens, test ideas, owner approval; sprint TRD, threat model, test levels, owner approval; plan with Covers ids), build (up to three engineers in worktrees, each task reviewed by code review, spec check, security and design review, merged and ticked with metrics, QA's e2e task last), review (QA evidence, owner accepts each story) and retro (sprint TRD folded into the architecture TRD, retro note, PRD accepted, release question). Then release. The owner reads the brief, the PRD and the sprint TRD.">
 <style>
 .t { font: 600 12.5px Menlo, "SFMono-Regular", monospace; fill: #1d2420; }
 .d { font: 11px -apple-system, "Helvetica Neue", Arial, sans-serif; fill: #66706a; }
@@ -47,20 +47,20 @@
 <text x="50" y="285" class="t">Sprint 0: foundation</text>
 <text x="50" y="300" class="d">stack: scorecard, owner picks; template copy</text>
 <text x="50" y="314" class="d">design tool + design system — designer</text>
-<text x="50" y="328" class="d">first TRD + ADR 0001 — engineer; threat model</text>
+<text x="50" y="328" class="d">architecture TRD + ADR 0001; threat model</text>
 <text x="50" y="342" class="d">owner approves, then bootstrap</text>
 </g>
 <g><rect x="440" y="172" width="360" height="68" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
 <text x="450" y="185" class="b" fill="#0f766e">ENGINEER · SECURITY · CTO</text>
 <text x="450" y="201" class="t">takeover</text>
-<text x="450" y="216" class="d">code map, retroactive TRD + threat model,</text>
+<text x="450" y="216" class="d">code map, architecture TRD + threat model,</text>
 <text x="450" y="230" class="d">retroactive brief, characterization tests</text>
 </g>
 <g><rect x="440" y="256" width="360" height="68" rx="7" fill="#fff" stroke="#1d2420" stroke-width="1.6"/>
 <text x="450" y="269" class="b" fill="#1d2420">CTO</text>
 <text x="450" y="285" class="t">migrate</text>
-<text x="450" y="300" class="d">a repo from fabreak 0.10 or earlier moved to</text>
-<text x="450" y="314" class="d">brief, PRD, TRD, ADRs and docs/plans/</text>
+<text x="450" y="300" class="d">a repo from fabreak 0.14 or earlier moved to</text>
+<text x="450" y="314" class="d">brief, PRD, one TRD per sprint, docs/plans/</text>
 </g>
 <g><rect x="840" y="172" width="360" height="68" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
 <text x="850" y="185" class="b" fill="#0f766e">FULLSTACK ENGINEER</text>
@@ -121,7 +121,7 @@
 <path d="M196.0,776 L196.0,784" class="ln" marker-end="url(#a)"/>
 <g><rect x="46" y="786" width="300" height="54" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
 <text x="56" y="799" class="b" fill="#0f766e">FULLSTACK ENGINEER</text>
-<text x="56" y="815" class="t">TRD: sprint design</text>
+<text x="56" y="815" class="t">sprint TRD</text>
 <text x="56" y="830" class="d">drivers, boring default, doors, seams, ADRs</text>
 </g>
 <path d="M196.0,840 L196.0,848" class="ln" marker-end="url(#a)"/>
@@ -133,7 +133,7 @@
 <path d="M196.0,904 L196.0,912" class="ln" marker-end="url(#a)"/>
 <g><rect x="46" y="914" width="300" height="54" rx="7" fill="#fff" stroke="#be185d" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="56" y="927" class="b" fill="#be185d">OWNER</text>
-<text x="56" y="943" class="t">owner approves the TRD</text>
+<text x="56" y="943" class="t">owner approves the sprint TRD</text>
 <text x="56" y="958" class="d">record commit</text>
 </g>
 <path d="M196.0,968 L196.0,976" class="ln" marker-end="url(#a)"/>
@@ -208,8 +208,8 @@
 <g><rect x="1000" y="530" width="194" height="68" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
 <text x="1010" y="543" class="b" fill="#0f766e">FULLSTACK ENGINEER</text>
 <text x="1010" y="559" class="t">TRD fold</text>
-<text x="1010" y="574" class="d">sprint design into</text>
-<text x="1010" y="588" class="d">The actual design</text>
+<text x="1010" y="574" class="d">sprint TRD into the</text>
+<text x="1010" y="588" class="d">architecture TRD</text>
 </g>
 <g><rect x="1000" y="612" width="194" height="68" rx="7" fill="#fff" stroke="#1d2420" stroke-width="1.6"/>
 <text x="1010" y="625" class="b" fill="#1d2420">CTO</text>
@@ -221,7 +221,7 @@
 <text x="1010" y="707" class="b" fill="#1d2420">CTO</text>
 <text x="1010" y="723" class="t">PRD accepted</text>
 <text x="1010" y="738" class="d">record commit of</text>
-<text x="1010" y="752" class="d">TRD, plan, brief, PRD</text>
+<text x="1010" y="752" class="d">TRDs, plan, brief, PRD</text>
 </g>
 <g><rect x="1000" y="776" width="194" height="68" rx="7" fill="#fff" stroke="#be185d" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="1010" y="789" class="b" fill="#be185d">OWNER</text>
@@ -260,11 +260,11 @@
 <text x="56" y="1262" class="d">CTO · one per product, living</text>
 <text x="284" y="1244" class="t" style="fill:#be185d">docs/prd/sprint-NN-*.md</text>
 <text x="284" y="1262" class="d">Product Manager · one per sprint</text>
-<text x="512" y="1244" class="t" style="fill:#be185d">docs/trd.md</text>
-<text x="512" y="1262" class="d">Engineer · The actual design</text>
+<text x="512" y="1244" class="t" style="fill:#be185d">docs/trd/sprint-NN-*.md</text>
+<text x="512" y="1262" class="d">Engineer · 00 is the architecture</text>
 <text x="740" y="1244" class="t" style="fill:#6b7280">docs/adr/NNNN-*.md</text>
 <text x="740" y="1262" class="d">reference, never edited</text>
 <text x="968" y="1244" class="t" style="fill:#6b7280">docs/plans/sprint-NN-*.md</text>
 <text x="968" y="1262" class="d">the agents' tasks</text>
-<text x="56" y="1284" class="d">The owner reads the first three; ADRs are the reasoning behind the TRD's Decisions table; the plan is shown on the plan board.</text>
+<text x="56" y="1284" class="d">The owner reads the first three; ADRs are the reasoning behind the architecture TRD's Decisions table; the plan is shown on the plan board.</text>
 </svg>

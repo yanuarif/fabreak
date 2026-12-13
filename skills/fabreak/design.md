@@ -16,7 +16,7 @@ The brief's Stack section names the design tool and the design system: `Design: 
 
 ## Design system
 
-After Tool, in Sprint 0 beside the first TRD (`sprint.md`, Sprint 0), or before the first sprint screens of a product that just got its tool. Dispatch the designer for the design system (`agents/ui-ux-designer.md`, Design system) with the brief, the stack's UI library, and in a repository that already has screens where its styles and components live. The owner approves it in that sprint's approval round (Sprint 0's approval, or the PRD approval); the CTO writes its reference into the brief's `Design:` line, an approved brief change, and record-commits it with the design files. Done when the designer's result is `done`.
+After Tool, in Sprint 0 beside the architecture TRD (`sprint.md`, Sprint 0), or before the first sprint screens of a product that just got its tool. Dispatch the designer for the design system (`agents/ui-ux-designer.md`, Design system) with the brief, the stack's UI library, and in a repository that already has screens where its styles and components live. The owner approves it in that sprint's approval round (Sprint 0's approval, or the PRD approval); the CTO writes its reference into the brief's `Design:` line, an approved brief change, and record-commits it with the design files. Done when the designer's result is `done`.
 
 ## Sprint screens
 

@@ -235,3 +235,34 @@ Date: 2026-12-07. The owner reviewed every skill to cut what is not needed. Reco
 A fresh reviewer read the diff before the commit and found 9 defects, all fixed: a first word `refactor`, `upgrade` or `docs` now names `change` with that kind; the router says "new behaviour" for `feature` so "change" means only the entry; a request that changes the running sprint's PRD reaches Replan from any entry and from a task worktree; a bug or a `change` request is no longer swallowed by an open plan; a docs `change` gets the spec check; triage logs a `change` with its kind; the upgrade kind confirms its target list again.
 
 No fixture run yet.
+
+## Changes: one TRD per sprint
+
+Date: 2026-12-13. The owner found the one living TRD per product too long to read and locked four decisions in one round: Sprint 0's TRD becomes the living architecture TRD, folded into at each retro; every sprint gets its own TRD beside its PRD, frozen once accepted; files `docs/trd/sprint-00-architecture.md` and `docs/trd/sprint-<NN>-<slug>.md`; `/fabreak:migrate` splits an old `docs/trd.md`.
+
+Change, recorded in `docs/superpowers/specs/2026-12-13-trd-per-sprint-design.md`: `documents.md` has an Architecture TRD and a Sprint TRD template, with security ids that carry their sprint (`S0.1`, `S3.2`) and the fold's rules; `sprint.md`, every agent, the router, `board.md`, `loop.md`, `design.md` and the entries name the TRD they mean; the router reads the brief and the TRDs from the default branch and sends a committed `docs/trd.md` to `migrate`, whose new step 6 splits it; the fixture `greenfield-with-plan` moved to the new layout and the new fixture `single-trd` keeps the old one. README and chart updated. Version 0.15.0.
+
+A fresh reviewer read the diff before the commit and found 17 defects, all fixed: the architecture TRD joins the PRD approval's commit when QA moves abuse cases out of it, the TRD approval's commit for its Sprint TRDs row, and Sprint 0's commit by name; the template got Seams and Fragile parts; the fold carries Drivers, Seams and the summary and skips a spike's row already present; a sprint TRD's row is added as `not yet` when it is written; work that is not a task of the running plan (fix, change, spike) updates the architecture TRD; the router's lookups read the default branch, so a task worktree cut before a migration is not sent back to it; the split fixes relative links, places Testing strategy rows, writes the template's headings, leaves the owner's inputs and the PRDs as written, and replaces a plan's whole TRD value; a pre-0.15 plan keeps the TRD it names in the engineer's and Security Engineer's checks; a replan re-runs security and test levels; the owner hears which architecture sections the fold changed.
+
+Dry run of the router's state read by the same reviewer, each fixture as a fresh git repo: `greenfield-with-plan` with "add due dates to todos" finds a brief, an architecture TRD, no `docs/trd.md`, a green suite (`pass 1 / fail 0`) and an open plan, and the Open plan row wins; `single-trd` with `/fabreak:migrate` finds `docs/trd.md`, so Legacy layout wins and migrate runs steps 1, 6 and 7, asking the timing question first since two tasks are open. Step 6 on paper produces the architecture TRD, `docs/trd/sprint-01-todo-api.md` with T1 to T3, and the plan's TRD line rewritten. Found, not changed here: with an open plan, a new-behaviour request matches Open plan before `feature`, so it never reaches the roadmap; this predates 0.15.
+
+Untested until a live run: the fold on a real sprint, and `migrate` splitting a long `docs/trd.md` with ADR links.
+
+## Changes: new behaviour while a sprint runs
+
+Date: 2026-12-13. The 0.15.0 dry run found that with an open plan a new-behaviour request with no entry named matched the Open plan row before `feature`, so it was never recorded, though `sprint.md` says scope locks at PRD approval and a non-blocking new idea goes to the brief's roadmap through `feature` step 1. The same held for a sprint under review, and `feature` named while a plan was open contradicted its own When line.
+
+Change: the router's Replan row now matches only a request that blocks the running sprint and changes its PRD. A new row after the `change` row, "Open plan or sprint under review, the request is new behaviour", runs `feature` step 1 only, then the Open plan or Sprint under review row, so the running sprint keeps its scope. `feature` says when only step 1 runs: the new row goes after the running sprint's row, a request an existing row already holds is named in one line, and Done when is the approved row. README's entry table and sprint paragraph say the same. Version 0.15.1.
+
+Dry run of the router's state read by hand, `greenfield-with-plan` copied to a scratch folder and made a git repo with no remote, request "add due dates to todos", no entry named:
+
+| | |
+|---|---|
+| State | brief and architecture TRD committed on `main`, no `docs/trd.md`, no legacy files; suite run once: `ℹ tests 1 / ℹ pass 1 / ℹ fail 0`, exit 0; open plan `docs/plans/sprint-01-todo-api.md` with Tasks 2 and 3 unchecked; `task-worktree.sh main` exit 1; no entry named |
+| Rows | Legacy layout no; Brief without architecture TRD no; Replan no (due dates add a story, they block no task of Sprint 01's PRD); Entry named no; Task worktree no; bug no; `change` no; the new row matches |
+| Entry | `feature`, step 1: the owner's words to `docs/inputs/`, a short Q&A, a proposed roadmap row 2 after Sprint 01; then the Open plan row shows the board and dispatches Tasks 2 and 3 |
+| Before | the Open plan row matched first and the request was dropped |
+
+Two variants on the same copy: "an unknown id should return false instead of throwing" reverses AC2.2, which Task 2 builds, so the Replan row still wins; with every plan step ticked and the PRD `approved`, the state is Sprint under review and the new row wins before the review, which then runs. `/fabreak:feature add due dates` with the plan open takes the Entry named row, and `feature`'s When now runs only step 1.
+
+Not changed: in a task worktree the Task worktree row still wins for a new-behaviour request, as it does for a bug or a `change`.
