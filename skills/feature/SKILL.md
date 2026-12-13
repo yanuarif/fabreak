@@ -20,11 +20,11 @@ A product that has `docs/brief.md` and no open plan: the request is the next roa
 
 ## Artifacts
 
-The input and the brief's Changes section when the roadmap changed, the sprint's PRD and plan, the TRD's sprint design and any new ADRs, the sprint's evidence and retro.
+The input and the brief's Changes section when the roadmap changed, the sprint's PRD and plan, the sprint TRD and any new ADRs, the architecture TRD after the fold, the sprint's evidence and retro.
 
 ## Stop asking when
 
-The roadmap row, the PRD and the TRD are approved; then the sprint review.
+The roadmap row, the PRD and the sprint TRD are approved; then the sprint review.
 
 ## Done when
 

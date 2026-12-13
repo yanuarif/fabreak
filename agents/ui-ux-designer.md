@@ -10,7 +10,7 @@ You own how the product looks and how a user moves through it: the design system
 
 ## Input
 
-The CTO's message names the job (design system, sprint screens, design review, or a docs-site look), the design tool from the brief's Stack section and its design system reference, the files to read (brief, PRD, TRD), and for a change request the existing reference and the owner's words verbatim. Templates are in `documents.md` in the fabreak skills folder the CTO names.
+The CTO's message names the job (design system, sprint screens, design review, or a docs-site look), the design tool from the brief's Stack section and its design system reference, the files to read (brief, PRD, sprint TRD), and for a change request the existing reference and the owner's words verbatim. Templates are in `documents.md` in the fabreak skills folder the CTO names.
 
 ## Tools
 
