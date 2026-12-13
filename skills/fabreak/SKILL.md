@@ -24,11 +24,12 @@ Rows are read top-down; the first match wins.
 |---|---|
 | Legacy layout | migrate, whatever entry was named (its step 1 may let open tasks finish first). |
 | Brief, no architecture TRD, the named entry is not spike or bootstrap | new, resuming at Sprint 0. |
-| Open plan, the request changes the running sprint's PRD | sprint.md, Replan, whatever entry was named, in a task worktree too. |
+| Open plan, the request blocks the running sprint and changes its PRD | sprint.md, Replan, whatever entry was named, in a task worktree too. |
 | Entry named | That entry. Name any open plan in one line first, with its unchecked task count. |
 | Task worktree | loop.md, resuming this worktree's task: its PR or MR state names the step; work left on the branch goes to an engineer on this branch. |
 | The request is a bug | fix |
 | The request is a refactor, an upgrade or docs only | change |
+| Open plan or sprint under review, the request is new behaviour | feature, step 1 only: the request goes to the brief's roadmap for a later sprint. Then the Open plan or Sprint under review row below, so the running sprint keeps its scope. |
 | Open plan | Show the board, then the permission round and dispatch for the unchecked tasks (board.md). |
 | Sprint under review | sprint.md, Review, then Retro. |
 | No brief, no source files | new |
@@ -44,7 +45,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` only after the entry is chos
 | Entry | Enter when |
 |---|---|
 | new | an empty or nearly empty repo: brief, Sprint 0, Sprint 1 |
-| feature | the next sprint of a product that has a brief |
+| feature | the next sprint of a product that has a brief; while a sprint runs, new behaviour onto its roadmap |
 | takeover | first contact with code that has no brief |
 | spike | a feasibility question that needs throwaway code, time-boxed |
 | bootstrap | a repo needs CLAUDE.md, pre-commit, branch protection, CI when wanted |

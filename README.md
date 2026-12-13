@@ -45,7 +45,7 @@ Every development request starts with /fabreak
 | Entry | Enter when |
 |---|---|
 | `/fabreak:new` | an empty or nearly empty repo; a product shaped from scratch |
-| `/fabreak:feature` | the next sprint, or new behaviour, in a repo that has a brief |
+| `/fabreak:feature` | the next sprint, or new behaviour, in a repo that has a brief; while a sprint runs, new behaviour becomes a roadmap row for a later sprint |
 | `/fabreak:takeover` | first contact with code that has no brief |
 | `/fabreak:migrate` | a repo laid out for fabreak 0.14 or earlier: moves its plans, specs and glossary to the brief, PRD and TRD layout, or splits one `docs/trd.md` into the architecture TRD and one TRD per sprint |
 | `/fabreak:spike` | a feasibility question that needs throwaway code, time-boxed |
@@ -85,7 +85,7 @@ You read three documents (the brief, the current PRD and its sprint TRD); everyt
 
 ADRs (`docs/adr/`) are the reference behind the architecture TRD's Decisions table: one per one-way-door decision, never edited, superseded by a newer ADR. The plan (`docs/plans/sprint-<NN>-<slug>.md`) is the agents' task list, shown on the plan board. Your own words are saved verbatim in `docs/inputs/`. The templates are in `skills/fabreak/documents.md`.
 
-A **sprint** is not a time box: it is one PRD, from its approval until you accept the increment, sized so you can review it in one sitting. `skills/fabreak/sprint.md` runs it:
+A **sprint** is not a time box: it is one PRD, from its approval until you accept the increment, sized so you can review it in one sitting. Its scope locks when you approve the PRD: new behaviour you ask for during the sprint becomes a roadmap row for a later sprint, and only something that blocks the running sprint replans it. `skills/fabreak/sprint.md` runs it:
 
 1. **Planning** — The Product Manager drafts the PRD's user stories, the UI/UX Designer adds the flows and screens when there are any, QA adds test ideas and the Security Engineer abuse cases; you approve. The Fullstack Engineer writes the sprint TRD (drivers, the boring default, one-way and two-way doors, seams); the Security Engineer threat-models it and QA assigns test levels; you approve. The Product Manager writes the plan, each task naming the story, test idea and security ids it covers.
 2. **Build** — The permission round, then one Fullstack Engineer per task in its own worktree, up to three at once; each PR gets the code review, the spec check, the security review and, with screens, the design review before the CTO merges and ticks it. QA's e2e task comes last.

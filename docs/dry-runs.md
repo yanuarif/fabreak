@@ -247,3 +247,22 @@ A fresh reviewer read the diff before the commit and found 17 defects, all fixed
 Dry run of the router's state read by the same reviewer, each fixture as a fresh git repo: `greenfield-with-plan` with "add due dates to todos" finds a brief, an architecture TRD, no `docs/trd.md`, a green suite (`pass 1 / fail 0`) and an open plan, and the Open plan row wins; `single-trd` with `/fabreak:migrate` finds `docs/trd.md`, so Legacy layout wins and migrate runs steps 1, 6 and 7, asking the timing question first since two tasks are open. Step 6 on paper produces the architecture TRD, `docs/trd/sprint-01-todo-api.md` with T1 to T3, and the plan's TRD line rewritten. Found, not changed here: with an open plan, a new-behaviour request matches Open plan before `feature`, so it never reaches the roadmap; this predates 0.15.
 
 Untested until a live run: the fold on a real sprint, and `migrate` splitting a long `docs/trd.md` with ADR links.
+
+## Changes: new behaviour while a sprint runs
+
+Date: 2026-12-13. The 0.15.0 dry run found that with an open plan a new-behaviour request with no entry named matched the Open plan row before `feature`, so it was never recorded, though `sprint.md` says scope locks at PRD approval and a non-blocking new idea goes to the brief's roadmap through `feature` step 1. The same held for a sprint under review, and `feature` named while a plan was open contradicted its own When line.
+
+Change: the router's Replan row now matches only a request that blocks the running sprint and changes its PRD. A new row after the `change` row, "Open plan or sprint under review, the request is new behaviour", runs `feature` step 1 only, then the Open plan or Sprint under review row, so the running sprint keeps its scope. `feature` says when only step 1 runs: the new row goes after the running sprint's row, a request an existing row already holds is named in one line, and Done when is the approved row. README's entry table and sprint paragraph say the same. Version 0.15.1.
+
+Dry run of the router's state read by hand, `greenfield-with-plan` copied to a scratch folder and made a git repo with no remote, request "add due dates to todos", no entry named:
+
+| | |
+|---|---|
+| State | brief and architecture TRD committed on `main`, no `docs/trd.md`, no legacy files; suite run once: `ℹ tests 1 / ℹ pass 1 / ℹ fail 0`, exit 0; open plan `docs/plans/sprint-01-todo-api.md` with Tasks 2 and 3 unchecked; `task-worktree.sh main` exit 1; no entry named |
+| Rows | Legacy layout no; Brief without architecture TRD no; Replan no (due dates add a story, they block no task of Sprint 01's PRD); Entry named no; Task worktree no; bug no; `change` no; the new row matches |
+| Entry | `feature`, step 1: the owner's words to `docs/inputs/`, a short Q&A, a proposed roadmap row 2 after Sprint 01; then the Open plan row shows the board and dispatches Tasks 2 and 3 |
+| Before | the Open plan row matched first and the request was dropped |
+
+Two variants on the same copy: "an unknown id should return false instead of throwing" reverses AC2.2, which Task 2 builds, so the Replan row still wins; with every plan step ticked and the PRD `approved`, the state is Sprint under review and the new row wins before the review, which then runs. `/fabreak:feature add due dates` with the plan open takes the Entry named row, and `feature`'s When now runs only step 1.
+
+Not changed: in a task worktree the Task worktree row still wins for a new-behaviour request, as it does for a bug or a `change`.
