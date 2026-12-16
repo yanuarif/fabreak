@@ -213,6 +213,19 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.save(other, worktree=str(self.work), branch=first["branch"], fail=True)
         self.assertEqual(self.call("show", other["id"])["live"], {})
 
+    def test_redirected_git_pointer_cannot_mix_two_worktrees_at_binding(self):
+        first = self.call("start", "codex", data=FIX)
+        checkout = self.root / "fix work"
+        self.git("worktree", "add", "-q", "-b", "fix-tax", checkout)
+        second = self.bind()
+        self.git("commit", "-q", "--allow-empty", "-m", "new head", cwd=self.work)
+        files = [self.store / (r["id"] + ".json") for r in (first, second)]
+        before = [p.read_bytes() for p in files]
+        shutil.copyfile(self.work / ".git", checkout / ".git")
+        self.assertEqual(self.git("symbolic-ref", "HEAD", cwd=checkout), "refs/heads/task-2-complete")
+        self.save(first, worktree=str(checkout), branch="fix-tax", fail=True)
+        self.assertEqual([p.read_bytes() for p in files], before)
+
     def test_ambiguous_branch_blocks_claim_and_moved_worktree_is_not_missing(self):
         rec = self.bind()
         other = self.root / "other"

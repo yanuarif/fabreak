@@ -153,12 +153,21 @@ def inspect(common, r):
     require(len(registered) == 1 and path.resolve() == path, "Unregistered or redirected worktree")
     tree = registered[0]
     require(tree.get("branch") == branch, "Worktree branch changed")
-    root, directory, top = git("rev-parse", "--path-format=absolute", "--git-common-dir",
-                               "--absolute-git-dir", "--show-toplevel", cwd=path).splitlines()
+    pointer = path / ".git"
+    require(pointer.is_file() and not pointer.is_symlink(), "Invalid worktree pointer")
+    root, directory, top, head = git("rev-parse", "--path-format=absolute", "--git-common-dir",
+                                     "--absolute-git-dir", "--show-toplevel", "HEAD", cwd=path).splitlines()
     private = Path(directory)
     require(Path(root) == common and private.parent == common / "worktrees"
             and private.resolve() == private and Path(top) == path
             and r["git_dir"] in (None, directory), "Worktree identity changed")
+    # Before first binding there is no saved private directory to compare.
+    backlink = private / "gitdir"
+    require(backlink.is_file() and not backlink.is_symlink()
+            and (private / backlink.read_text().removesuffix("\n")).resolve() == pointer,
+            "Worktree pointer and Git backlink disagree")
+    require(git("symbolic-ref", "HEAD", cwd=path) == branch and head == tree["HEAD"],
+            "Checkout branch or HEAD differs from registration")
     status = git("-c", "core.fsmonitor=false", "status", "--porcelain=v1", "-uall", cwd=path)
     return dict(worktree=str(path), git_dir=directory, branch=r["branch"], head=tree["HEAD"],
                 progress=progress_file(private), status=status.splitlines())
