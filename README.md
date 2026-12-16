@@ -1,6 +1,6 @@
 # fabreak
 
-fabreak is a Claude Code plugin that runs the Agentic Development Lifecycle (ADLC) with a team of agents: one command per entry (`/fabreak:new`, `/fabreak:fix`, `/fabreak:release`, and so on) and a router, `/fabreak`, that reads the state of a repository and picks the entry.
+fabreak is a Claude Code plugin with a companion [Codex skill](#codex-and-manual-handoff). The plugin runs the Agentic Development Lifecycle (ADLC) with a team of agents: one command per entry (`/fabreak:new`, `/fabreak:fix`, `/fabreak:release`, and so on) and a router, `/fabreak`, that reads the state of a repository and picks the entry.
 
 The session where you type a `/fabreak` command becomes the **CTO**, the orchestrator. It is the only agent that talks to you. It dispatches five specialists as subagents and holds the gates between them:
 
@@ -23,7 +23,7 @@ How to read the chart: the router on top picks an entry. Lane A starts a new pro
 
 ## Install
 
-Tools on `PATH`: `git`; `python3` for the plan board (standard library only); `gh`, `glab` or nothing for GitHub, GitLab or Bitbucket, as hosting goes. Code review uses Claude Code's built-in `code-review` and `security-review` skills. A product with screens also needs `npx` (Node.js) for the engineers' screenshots and QA's accessibility check, and, when you pick them, the Figma or Pencil MCP server (Design, below); Claude Design needs nothing extra.
+Tools on `PATH`: `git`; Python 3.9+ for the plan board and handoff (standard library only); `gh`, `glab` or nothing for GitHub, GitLab or Bitbucket, as hosting goes. Code review uses Claude Code's built-in `code-review` and `security-review` skills. A product with screens also needs `npx` (Node.js) for the engineers' screenshots and QA's accessibility check, and, when you pick them, the Figma or Pencil MCP server (Design, below); Claude Design needs nothing extra.
 
 Then:
 
@@ -38,12 +38,53 @@ Add one line to the `CLAUDE.md` of every repo that should use it:
 Every development request starts with /fabreak
 ```
 
+## Codex and manual handoff
+
+Stop the previous session **and its workers** before switching. Open the same local clone in the other client, in the main checkout or any linked worktree. Run `/fabreak:resume` in Claude Code or `$fabreak resume` in Codex. Either accepts an optional work ID. For multiple items you choose one. With no checkpoint you get local recovery hints. No final export is needed.
+
+### Install the Codex skill
+
+From a trusted checkout of this fabreak release run the following on macOS or Linux. Keep the standalone package outside the Claude plugin directory so Codex discovers the plain name `fabreak`. The install creates a fresh package and keeps any existing skill in place.
+
+```bash
+(
+  set -eu
+  mkdir -p "$HOME/.local/share" "$HOME/.agents/skills"
+  link="$HOME/.agents/skills/fabreak"
+  if [ -e "$link" ] || [ -L "$link" ]; then
+    echo "Existing fabreak skill. Check its location before updating."
+    exit 1
+  fi
+  package=$(mktemp -d "$HOME/.local/share/fabreak.XXXXXXXX")
+  cp -R codex agents skills scripts "$package/"
+  ln -s "$package/codex/fabreak" "$link"
+)
+```
+
+Open a fresh Codex session in the project. The supported requests are
+
+```text
+$fabreak task docs/plans/sprint-01-todo-api.md 2
+$fabreak fix [--release] <bug report>
+$fabreak change [refactor|upgrade|docs] <request>
+$fabreak resume [work-id]
+```
+
+To remove it, verify `readlink "$HOME/.agents/skills/fabreak"` points to this installation. Remove that link with `unlink "$HOME/.agents/skills/fabreak"` and discard only its generated `fabreak.XXXXXXXX` package folder. To update, repeat installation from the updated checkout after removal. Uninstall the Claude plugin separately with `claude plugin uninstall fabreak@fabreak`.
+
+### What carries over
+
+From dispatch, both clients save short checkpoints under `fabreak/handoffs/` in the clone's private Git common directory. Use Git supporting `worktree list --porcelain -z` and `rev-parse --path-format=absolute`, Python 3.9+ and a local Unix filesystem with file locking. Checkpoints coordinate one writer per item. They cannot prevent another session from editing files. They carry no permissions or credentials. Each client needs its own tools, access, specialist dispatch and owner grants.
+
+Plan tasks (including QA), fixes and changes can resume through review, merge and recording. Codex uses its available models and independent reviewers. Both resume commands and Codex task stop after the selected item, reporting eligible work or sprint review. Normal Claude sprint runs still dispatch automatically. Interviews, drafts, spikes and release orchestration stay in Claude. There is no automatic switching or cross-clone sync.
+
 ## Entries
 
 `/fabreak` (the router, listed as `/fabreak:fabreak`) reads the repo state and picks an entry, asking one question when two fit. `/fabreak:<entry>` goes straight there; the request can follow it on the same line, as in `/fabreak:fix totals are off by one cent`.
 
 | Entry | Enter when |
 |---|---|
+| `/fabreak:resume` | continue one interrupted item in this clone before ordinary routing |
 | `/fabreak:new` | an empty or nearly empty repo; a product shaped from scratch |
 | `/fabreak:feature` | the next sprint, or new behaviour, in a repo that has a brief; while a sprint runs, new behaviour becomes a roadmap row for a later sprint |
 | `/fabreak:takeover` | first contact with code that has no brief |
@@ -64,9 +105,9 @@ Flags: `/fabreak:new --grill` and `/fabreak:feature --grill` make the CTO challe
 - Only the CTO talks to you. A specialist that needs an answer returns its questions to the CTO, which asks you and continues the same agent with your words verbatim. A question stops the work, never a guess: an interview round (the brief's Q&A, a PRD approval with its screens, a TRD approval) is plain chat, a discrete choice uses the app's question tool.
 - A change with screens is designed by the UI/UX Designer in the product's design tool, from its design system, and approved as part of the sprint's PRD; engineers build those screens against the design, and the designer reviews screenshots of what they built.
 - One task = one engineer = one worktree = one PR or MR. Engineers branch as `task-<n>-<slug>`, at most three run at once, and a task waits until the tasks it depends on have merged.
-- Every agent runs on a model picked from its job (`skills/fabreak/board.md`, Tier). Judgment work (the PRD, the plan, screens, reviews, a task with a design choice left) runs on the CTO's own model; mechanical work (a task whose plan names every file and change, a small security review, the changelog, triage sorting) on Sonnet; a read-only lookup on Haiku. Writing a TRD, a threat model or the design system never runs below Opus, at high effort for the first two; a CTO below Opus asks you whether to switch before a brief, Sprint 0, `takeover` or `migrate`. A cheaper agent that finds the work too hard, or whose task fails its first fix round, is replaced by one on the CTO's model on the same branch, and the task's tier shows both, `sonnet→opus`.
-- The engineer never reviews its own work. Every PR or MR gets the built-in `code-review` skill (findings rated `important` are load-bearing), a spec check against the task text and the PRD and TRD ids it covers, the Security Engineer's review and dependency audit (critical and high are load-bearing), and for a task with screens the designer's review of its screenshots; a docs `change` gets the code review and the spec check only. Load-bearing findings go back to the task's engineer for a fix round; after two rounds the task goes to you.
-- The CTO merges when you granted merge, CI is green (or, with no CI or a CI the host never started, the local evidence is in the PR body), the last review had no load-bearing finding and no human review requests changes. Otherwise it asks, naming the gate that does not hold. Granting merge adds the host's merge command to the repository's `.claude/settings.local.json` allow list.
+- In Claude Code each agent runs on a model picked from its job (`skills/fabreak/board.md`, Tier). Judgment work (the PRD, the plan, screens, reviews, a task with a design choice left) runs on the CTO's own model; mechanical work (a task whose plan names every file and change, a small security review, the changelog, triage sorting) on Sonnet; a read-only lookup on Haiku. Writing a TRD, a threat model or the design system never runs below Opus, at high effort for the first two; a CTO below Opus asks you whether to switch before a brief, Sprint 0, `takeover` or `migrate`. A cheaper agent that finds the work too hard, or whose task fails its first fix round, is replaced by one on the CTO's model on the same branch, and the task's tier shows both, `sonnet→opus`.
+- The engineer never reviews its own work. Every PR or MR gets an independent code review (Claude's built-in `code-review` or a separate Codex reviewer) (findings rated `important` are load-bearing), a spec check against the task text and the PRD and TRD ids it covers, the Security Engineer's review and dependency audit (critical and high are load-bearing), and for a task with screens the designer's review of its screenshots; a docs `change` gets the code review and the spec check only. Load-bearing findings go back to the task's engineer for a fix round; after two rounds the task goes to you.
+- The CTO merges when you granted merge, CI is green (or, with no CI or a CI the host never started, the local evidence is in the PR body), the last review had no load-bearing finding and no human review requests changes. Otherwise it asks, naming the gate that does not hold. In Claude Code granting merge adds the host's merge command to the repository's `.claude/settings.local.json` allow list.
 - A stack several engineers share (staging, a shared database, a device) is used under a lock in the repository's common git folder.
 - Verification evidence is command output: the test runner's summary line and exit code, printed verbatim.
 - Steps only a human can take (secrets, deploys, store consoles, branch protection, access) come to you as a checklist: each stage, its URL, what to click, the values and the decisions.

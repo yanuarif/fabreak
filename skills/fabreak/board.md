@@ -43,6 +43,8 @@ The new dispatch adds to the message: `Tier: <new model id> (going up from <old 
 
 ## Dispatch
 
+For every plan task, fix and change follow `handoff.md`, Dispatch, before the Agent call and on every transfer. Existing records wait for explicit resume. For continuation send the reconciled worktree path without fresh isolation. For a single-item command select only that item.
+
 Run `date -u +%Y-%m-%dT%H:%MZ` once before the first dispatch of a round: that is `Started` for every task of the round. Then, in plan order, for each unchecked task whose dependencies are all ticked, while fewer than three engineers are running: the Agent tool with `subagent_type: "fabreak:fullstack-engineer"` (`"fabreak:qa-engineer"` for a task with `Agent: qa-engineer`), `isolation: "worktree"`, `description` = the task's title (subagents run in the background; the CTO is notified when each one finishes), `model` and `effort` as Tier says. The message carries, in this order:
 
 1. The task's full text from the plan, verbatim (steps, files, seam, canvas). For an entry without a plan: the entry's own brief (the bug report with its seam, the module and its seam, the breaking-change list, the page list).
@@ -61,8 +63,8 @@ A step only a human can take (secrets, deploys, store consoles, branch protectio
 
 When a task's PR or MR merges (loop.md, Merge):
 
-1. Remove the engineer's worktree and local branch (`git worktree remove <path>`, `git branch -D <branch>`; the host already deleted the remote one). Then, as a record commit, tick the task (`- [x]` on its steps), and add its metrics under the task's last step after one blank line: `Metrics: lead <d> · work <d> · review <n> · load-bearing <n> · tier <model id>` (loop.md, Metrics). Commit message: "Tick <task title>".
-2. Dispatch every waiting task whose dependencies are now all ticked, in plan order, while fewer than three engineers run.
+1. Follow `handoff.md`, Recording, first. Except on resume, after verifying the worktree is clean, remove the engineer's worktree and local branch (`git worktree remove <path>`, `git branch -D <branch>`; the host already deleted the remote one). Then, as a record commit, tick the task (`- [x]` on its steps), and add its metrics under the task's last step after one blank line: `Metrics: lead <d> · work <d> · review <n> · load-bearing <n> · tier <model id>` (loop.md, Metrics). Commit message: "Tick <task title>".
+2. Finish the record per handoff.md. Both resume commands and Codex task stop here, reporting eligible tasks or sprint review. Otherwise dispatch every waiting task whose dependencies are now all ticked, in plan order, while fewer than three engineers run.
 3. When the plan's last task is ticked: `sprint.md`, Review, then Retro.
 
 For an entry without a plan the merged PR or MR is the record. Done when every task is ticked or has a running or waiting engineer.

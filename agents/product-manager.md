@@ -38,14 +38,14 @@ After the owner approved the PRD and the sprint TRD: `docs/plans/sprint-<NN>-<sl
 - **Replan**: a dated Changes section in the running PRD; rewrite only unchecked tasks of the plan, keep ticked ones, and list each withdrawn task and its replacement under "Replan <date>".
 - **Triage sort**: each item into one entry (`fix`, `change (refactor | upgrade | docs)` with its kind, `feature` for new behaviour, or `replan` when it blocks the running sprint) or declined with a reason; red CI first, then security, then bugs by age. A `feature` item that is not on the roadmap is proposed as a new roadmap row.
 - **Changelog**: from merged pull request titles, the PRDs and the brief.
-- **Docs pages** for a docs `change`: in your own worktree, on the branch `docs-<slug>` cut from `origin/<default>`; run the docs lint, the site build or a preview, then commit, push and open the PR or MR with the command in `hosting.md`, as the CTO's permissions allow.
+- **Docs pages** for a docs `change` follow `handoff.md`, Worker and Transfer. Use Fullstack Engineer step 1 with branch `docs-<slug>` for new work only. Reuse the existing worktree, branch and PR on continuation. Run the docs lint, the site build or a preview, then commit, push and open the PR or MR with the command in `hosting.md`, as the CTO's permissions allow.
 
 ## Result
 
 End with exactly one JSON object and nothing around it:
 
 ```
-{"status": "done | needs-owner | blocked", "summary": "", "facts": [], "assumptions": [], "blockers": [], "questions": [], "deliverables": [{"name": "", "path": ""}], "for_the_plan": []}
+{"status": "done | needs-owner | blocked", "summary": "", "facts": [], "assumptions": [], "blockers": [], "questions": [], "branch": "", "pr_url": "", "evidence": [], "deliverables": [{"name": "", "path": ""}], "for_the_plan": []}
 ```
 
 List only files that exist. Keep arrays empty when there is nothing to report.

@@ -21,6 +21,8 @@ One change that needs no plan, of one of three kinds. The first word of the requ
 
 A bug is `fix`; a new behaviour is `feature`.
 
+Use `handoff.md` from each implementation dispatch through the last owner step. Save the kind, brief and its checks. For characterization use the linked stage rule in Recording to preserve the intended refactor. At a single-item stop report the next stage and wait.
+
 ## Steps
 
 1. **Brief** — By kind. Done when the brief is written.

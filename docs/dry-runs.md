@@ -266,3 +266,30 @@ Dry run of the router's state read by hand, `greenfield-with-plan` copied to a s
 Two variants on the same copy: "an unknown id should return false instead of throwing" reverses AC2.2, which Task 2 builds, so the Replan row still wins; with every plan step ticked and the PRD `approved`, the state is Sprint under review and the new row wins before the review, which then runs. `/fabreak:feature add due dates` with the plan open takes the Entry named row, and `feature`'s When now runs only step 1.
 
 Not changed: in a task worktree the Task worktree row still wins for a new-behaviour request, as it does for a bug or a `change`.
+
+## Manual handoff, 0.16.0
+
+2026-12-17. Disposable Git copies of `greenfield-with-plan` and `legacy-no-context` on local `main`. The original fixtures stayed unchanged.
+
+### Routing by hand
+
+| Request | Observed state and route | First stop |
+|---|---|---|
+| Either resume command, no record | `list` returned `main` and the Sprint 01 plan for the todo API, only `main` for invoicing. Neither had a progress file. | Show hints and offer ordinary routing before running the suite. |
+| `$fabreak task docs/plans/sprint-01-todo-api.md 2` | The brief and architecture TRD exist. Task 1 is ticked, Task 2 is open. Follow handoff.md and board.md for Task 2. | Permission round. Task 3 waits on Task 2. |
+| `/fabreak:fix` for invoice rounding | No brief, legacy files, plan or remote. Local suite passed one test. The named entry reaches fix. | Obtain permission before dispatch. A standalone record needs the report and acceptance checks. |
+| Add due dates to todos in Claude | The local suite passed one test. The main checkout failed the task-worktree match. Two unchecked tasks remain in the approved sprint. | Route to feature step 1 for the future roadmap before normal board dispatch. |
+
+### Simulated switches and host
+
+The helper, Git and Node ran locally. The clients' choices, grants, review passes and host responses were simulated. In both Claude → Codex → Claude and Codex → Claude → Codex, the unfinished unknown-ID test survived two claims in a worktree with a space in its path. HEAD, index, unstaged diff, unrelated untracked file and private progress stayed unchanged through discovery and takeover. Completing the test gave one pass and two failures. Implementation turned all three tests green without duplicating the first commit.
+
+A cutoff after opening PR 7 reused the same request. Fresh review passes on unchanged and changed heads brought the count to three. No grant traveled with the record. A local fast-forward stood in for the host merge. With the worktree removed before recording, a confirmed claim allowed one tick with metrics. A further interruption after that tick needed only completion. Task 3 had no branch or edits, and no checkpoint was tracked.
+
+### Client checks
+
+Claude Code initialization listed `fabreak:resume` once. Codex listed one enabled `fabreak` skill with the README installation. Linking directly into the Claude plugin checkout exposed `fabreak:fabreak` instead. The separate package, symlink resolution with spaces, existing-link guard, removal and refresh passed.
+
+### Live takeover
+
+In the disposable todo API worktree, Codex CLI received `$fabreak resume` with a seeded Claude record. It completed the unfinished first test assertion and verified the expected failure. `node --test` reported one pass, one failure (`completeTodo is not a function`) and exit 1. The checkpoint reached revision 5 with no production edits or commit. One ephemeral subagent launch reported an error before recovery. The return trial in Claude Code is pending.
