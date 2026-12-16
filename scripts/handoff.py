@@ -277,6 +277,10 @@ def execute(common, store, cmd, args):
     if cmd == "show":
         del r["token"]
         return dict(record=r, live=live)
+    # The child is the only durable link until its parent has been finished.
+    if r["previous"]:
+        parent = store / (r["previous"] + ".json")
+        require(not os.path.lexists(parent), f"Finish previous stage {r['previous']} first")
     require(args[1] == str(r["rev"]), "Stale revision")
     if cmd == "claim":
         if len(args) == 5:

@@ -286,10 +286,12 @@ The helper, Git and Node ran locally. The clients' choices, grants, review passe
 
 A cutoff after opening PR 7 reused the same request. Fresh review passes on unchanged and changed heads brought the count to three. No grant traveled with the record. A local fast-forward stood in for the host merge. With the worktree removed before recording, a confirmed claim allowed one tick with metrics. A further interruption after that tick needed only completion. Task 3 had no branch or edits, and no checkpoint was tracked.
 
+A simulated cutoff immediately after creating a release backport left the merged parent and waiting child visible in `list`. Selecting the child led back to the parent ID. The helper rejected child claims and saves, then rejected child removal while the parent was still listed as done. After finishing the parent the original backport could be claimed and updated. A duplicate start failed.
+
 ### Client checks
 
 Claude Code initialization listed `fabreak:resume` once. Codex listed one enabled `fabreak` skill with the README installation. Linking directly into the Claude plugin checkout exposed `fabreak:fabreak` instead. The separate package, symlink resolution with spaces, existing-link guard, removal and refresh passed.
 
 ### Live takeover
 
-In the disposable todo API worktree, Codex CLI received `$fabreak resume` with a seeded Claude record. It completed the unfinished first test assertion and verified the expected failure. `node --test` reported one pass, one failure (`completeTodo is not a function`) and exit 1. The checkpoint reached revision 5 with no production edits or commit. One ephemeral subagent launch reported an error before recovery. The return trial in Claude Code is pending.
+In the disposable todo API worktree, Codex CLI received `$fabreak resume` with a seeded Claude record. It completed the unfinished first test assertion and verified the expected failure. `node --test` reported one pass, one failure (`completeTodo is not a function`) and exit 1. The checkpoint reached revision 5 with no production edits or commit. One ephemeral subagent launch reported an error before recovery. The Claude CLI hit its usage limit before it could take over. The Codex checkpoint stayed at revision 5, so the live return remains unverified.

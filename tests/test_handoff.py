@@ -273,3 +273,24 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.assertNotEqual(nxt["id"], rec["id"])
         self.assertEqual(nxt["previous"], rec["id"])
         self.call("start", "codex", data=backport, fail=True)
+
+        # A cutoff after linking leaves both records visible, with the child waiting.
+        items = {item["id"]: item for item in self.call("list")["items"]}
+        self.assertEqual(set(items), {rec["id"], nxt["id"]})
+        self.assertEqual(items[nxt["id"]]["previous"], rec["id"])
+        before = self.call("show", nxt["id"])
+        blocked = self.call("claim", nxt["id"], nxt["rev"], "codex", fail=True)
+        self.assertIn(rec["id"], blocked["error"])
+        self.save(nxt, next="Dispatch backport", fail=True)
+
+        rec = self.call("claim", rec["id"], rec["rev"], "claude")
+        rec = self.save(rec, phase="done", next="Finish")
+        blocked = self.call("finish", nxt["id"], nxt["rev"], nxt["token"], fail=True)
+        self.assertIn(rec["id"], blocked["error"])
+        self.assertEqual(self.call("show", nxt["id"]), before)
+        self.call("finish", rec["id"], rec["rev"], rec["token"])
+
+        claimed = self.call("claim", nxt["id"], nxt["rev"], "codex")
+        self.save(claimed, next="Dispatch backport")
+        self.assertEqual([item["id"] for item in self.call("list")["items"]], [nxt["id"]])
+        self.call("start", "codex", data=backport, fail=True)
