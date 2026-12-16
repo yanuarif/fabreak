@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Private local checkpoints. The caller reconciles plans, diffs and host state."""
+
+import fcntl
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+import re
+import secrets
+import stat
+import subprocess
+import sys
+import tempfile
+
+
+# Start describes the assignment. Save patches its progress, never its identity.
+ASSIGNMENT = dict(entry="", title="", base="", flags=[], plan=None, task=None, brief=None,
+                  acceptance=[], spec=None, previous=None)
+PROGRESS = dict(role="cto", phase="dispatch", step=0, next="", questions=[], findings=[],
+                notes=[], review="pending", reviews=0, load_bearing=0, fix_rounds=0,
+                check=None, pr=None, metrics=None, merge=None)
+BINDING = dict(worktree=None, branch=None, git_dir=None, head=None)
+SYSTEM = {"id", "schema", "rev", "token", "provider", "updated"}
+RECORDING = {"record", "done"}
+LIMIT = 65536
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def text(value):
+    return isinstance(value, str) and value.strip() and "\0" not in value
+
+
+def oid(value):
+    return text(value) and re.fullmatch("[a-f0-9]{40}([a-f0-9]{24})?", value)
+
+
+def work_id(value):
+    require(text(value) and re.fullmatch("[a-f0-9]{32}", value), "Invalid ID")
+    return value
+
+
+def git(*args, cwd=None):
+    result = subprocess.run(["git", "--no-optional-locks", "--literal-pathspecs", *args],
+                            cwd=cwd, capture_output=True, text=True)
+    require(result.returncode == 0, f"Cannot verify Git {args[0]}")
+    return result.stdout.removesuffix("\n")
+
+
+def branch_name(value):
+    require(text(value) and not value.startswith("-"), "Invalid branch name")
+    git("check-ref-format", "refs/heads/" + value)
+
+
+def validate(r, name):
+    require(r.keys() == SYSTEM | ASSIGNMENT.keys() | PROGRESS.keys() | BINDING.keys(),
+            "Unknown or incomplete checkpoint")
+    require(type(r["schema"]) is int and r["schema"] == 1, "Unsupported schema")
+    require(work_id(r["id"]) == name, "Wrong checkpoint ID")
+    work_id(r["token"])
+    require(r["provider"] in ("claude", "codex"), "Expected claude or codex")
+    for key in ("title", "next", "role", "review", "updated"):
+        require(text(r[key]), f"Invalid {key}")
+    datetime.strptime(r["updated"], "%Y-%m-%dT%H:%M:%SZ")
+    for key in ("rev", "step", "reviews", "load_bearing", "fix_rounds"):
+        require(type(r[key]) is int and r[key] >= (1 if key == "rev" else 0), f"Invalid {key}")
+    for key in ("flags", "acceptance", "questions", "findings", "notes"):
+        require(isinstance(r[key], list) and all(map(text, r[key])), f"Invalid {key}")
+    for key in ("spec", "metrics", "merge", "pr"):
+        require(r[key] is None or text(r[key]), f"Invalid {key}")
+    if r["previous"] is not None:
+        require(work_id(r["previous"]) != name, "Cannot link a stage to itself")
+
+    branch_name(r["base"])
+    if r["entry"] == "task":
+        plan = r["plan"]
+        require(text(plan) and not Path(plan).is_absolute() and str(Path(plan)) == plan
+                and ".." not in Path(plan).parts and plan.endswith(".md"), "Invalid plan path")
+        require(type(r["task"]) is int and r["task"] > 0 and r["brief"] is None
+                and not r["previous"], "Invalid plan task")
+    else:
+        require(r["entry"] in ("fix", "change") and text(r["brief"]) and r["acceptance"]
+                and r["plan"] is None and r["task"] is None, "Invalid standalone brief")
+
+    check = r["check"]
+    if check is not None:
+        require(isinstance(check, dict) and check.keys() == {"summary", "exit_code", "head"}
+                and text(check["summary"]) and type(check["exit_code"]) is int
+                and oid(check["head"]), "Invalid check evidence")
+    if r["worktree"] is None:
+        require(all(r[key] is None for key in BINDING), "Incomplete worktree identity")
+        require(all(r[k] == v for k, v in PROGRESS.items()
+                    if k not in ("role", "next", "questions", "notes", "metrics")),
+                "Bind a worktree before leaving dispatch")
+    else:
+        branch_name(r["branch"])
+        for key in ("worktree", "git_dir"):
+            path = r[key]
+            require(text(path) and Path(path).is_absolute() and ".." not in Path(path).parts
+                    and str(Path(path)) == path, f"Invalid {key}")
+        require(oid(r["head"]), "Invalid HEAD")
+    require(r["phase"] in ("dispatch", "build", "review", "fix", "merge", "record", "done"),
+            "Invalid phase")
+    require((r["phase"] in RECORDING) == bool(r["merge"]) and
+            (not r["merge"] or r["worktree"]), "Recording requires a bound, confirmed merge")
+
+
+def worktrees():
+    # Git quotes paths in the line format. NUL framing preserves spaces and quotes.
+    for block in git("worktree", "list", "--porcelain", "-z").split("\0\0"):
+        if block:
+            yield {key: value for key, _, value in
+                   (field.partition(" ") for field in block.split("\0"))}
+
+
+def progress_file(directory):
+    path = directory / "fabreak-steps.md"
+    require(not path.is_symlink(), "Redirected progress file")
+    return str(path) if path.is_file() else None
+
+
+def hints(common):
+    branches = git("for-each-ref", "--format=%(refname:strip=2)", "refs/heads").splitlines()
+    base = git("for-each-ref", "--format=%(symref)", "refs/remotes/origin/HEAD")
+    if not base:
+        base = "refs/heads/main" if "main" in branches else next(worktrees()).get("HEAD")
+    plans = []
+    if base and base.strip("0"):
+        files = git("ls-tree", "-rz", "--name-only", "--full-tree", base, "--", "docs/plans")
+        plans = [p for p in files.split("\0") if p.endswith(".md")]
+    linked = common / "worktrees"
+    require(not linked.is_symlink(), "Redirected Git worktrees")
+    directories = [common] + [p for p in linked.glob("*") if not p.is_symlink()]
+    return dict(branches=branches, plans=plans,
+                progress=[p for d in directories if (p := progress_file(d))])
+
+
+def inspect(common, r):
+    if not r["worktree"]:
+        return {}
+    path = Path(r["worktree"])
+    branch = "refs/heads/" + r["branch"]
+    trees = list(worktrees())
+    require(all(w["worktree"] == str(path) for w in trees if w.get("branch") == branch),
+            "Branch registered in a different worktree")
+    registered = [w for w in trees if w["worktree"] == str(path)]
+    if not path.exists() and not path.is_symlink():
+        return {"missing": True}
+    require(len(registered) == 1 and path.resolve() == path, "Unregistered or redirected worktree")
+    tree = registered[0]
+    require(tree.get("branch") == branch, "Worktree branch changed")
+    root, directory, top = git("rev-parse", "--path-format=absolute", "--git-common-dir",
+                               "--absolute-git-dir", "--show-toplevel", cwd=path).splitlines()
+    private = Path(directory)
+    require(Path(root) == common and private.parent == common / "worktrees"
+            and private.resolve() == private and Path(top) == path
+            and r["git_dir"] in (None, directory), "Worktree identity changed")
+    status = git("-c", "core.fsmonitor=false", "status", "--porcelain=v1", "-uall", cwd=path)
+    return dict(worktree=str(path), git_dir=directory, branch=r["branch"], head=tree["HEAD"],
+                progress=progress_file(private), status=status.splitlines())
+
+
+def decode(raw):
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), "Duplicate field")
+        return obj
+
+    require(len(raw) <= LIMIT, "Checkpoint too large")
+    obj = json.loads(raw, object_pairs_hook=unique)
+    require(isinstance(obj, dict), "Expected a JSON object")
+    return obj
+
+
+def read(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == os.getuid()
+            and not info.st_mode & 0o077, "Expected a private checkpoint file")
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as source:
+        record = decode(source.read(LIMIT + 1))
+    validate(record, path.stem)
+    return record
+
+
+def write(path, record):
+    validate(record, path.stem)
+    data = json.dumps(record).encode()
+    require(len(data) <= LIMIT, "Checkpoint too large")
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        try:
+            tmp.write(data)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            os.replace(tmp.name, path)
+        finally:
+            Path(tmp.name).unlink(missing_ok=True)
+    return record
+
+
+def start(store, provider, patch):
+    require(patch.keys() <= ASSIGNMENT.keys() | PROGRESS.keys(), "Invalid start fields")
+    require(patch.get("phase", "dispatch") == "dispatch", "Start before dispatch")
+    r = dict(ASSIGNMENT, **PROGRESS, **BINDING)
+    r.update(patch)
+    r.update(provider=provider, id=secrets.token_hex(16), rev=1, schema=1,
+             token=secrets.token_hex(16), updated=now())
+    validate(r, r["id"])
+    records = [read(p) for p in store.glob("*.json")]
+    if r["plan"]:
+        entry = git("ls-tree", "-z", "--full-tree", "refs/heads/" + r["base"], "--", r["plan"])
+        require(entry.startswith(("100644 blob ", "100755 blob "))
+                and entry.endswith("\t" + r["plan"] + "\0"), "Expected a regular plan on the base branch")
+        for old in records:
+            require((r["plan"], r["task"]) != (old["plan"], old["task"]),
+                    f"Resume existing task {old['id']}")
+    if r["previous"]:
+        require(any(o["id"] == r["previous"] and o["entry"] == r["entry"] and o["merge"]
+                    for o in records), "Expected a merged previous stage")
+        require(all(o["previous"] != r["previous"] for o in records), "Stage already started")
+    return write(store / (r["id"] + ".json"), r)
+
+
+def now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def save(common, store, r, patch):
+    require(patch and patch.keys() <= PROGRESS.keys() | {"branch", "worktree"}, "Invalid patch")
+    if r["phase"] in RECORDING:
+        require(patch.keys() <= {"phase", "next", "notes", "metrics", "questions"},
+                "Only recording remains")
+    phase = patch.get("phase", r["phase"])
+    require(phase != "done" or r["phase"] == "record", "Record the merge before finishing")
+    for key in ("reviews", "load_bearing", "fix_rounds"):
+        if key in patch:
+            require(type(patch[key]) is int and patch[key] >= r[key], f"Cannot reduce {key}")
+    if {"worktree", "branch"} & patch.keys():
+        require(not r["worktree"] and text(patch.get("worktree")) and text(patch.get("branch")),
+                "Bind branch and worktree together once")
+        require(Path(patch["worktree"]).is_absolute(), "Expected an absolute worktree")
+        for old in map(read, store.glob("*.json")):
+            require(old["worktree"] != patch["worktree"] and old["branch"] != patch["branch"],
+                    f"Already bound to {old['id']}")
+        r.update(worktree=patch["worktree"], branch=patch["branch"])
+        live = inspect(common, r)
+        require(not live.get("missing"), "Missing worktree")
+        r["git_dir"] = live["git_dir"]
+        r["head"] = live["head"]
+    r.update(patch)
+
+
+def execute(common, store, cmd, args):
+    if cmd == "list":
+        fields = ("id", "rev", "entry", "title", "plan", "task", "branch", "phase",
+                  "updated", "provider", "previous")
+        items = [{k: r[k] for k in fields} for r in map(read, sorted(store.glob("*.json")))]
+        return dict(items=items, hints={} if items else hints(common))
+    if cmd == "start":
+        return start(store, args[0], decode(sys.stdin.buffer.read(LIMIT + 1)))
+
+    path = store / (work_id(args[0]) + ".json")
+    r = read(path)
+    live = inspect(common, r)
+    if cmd == "show":
+        del r["token"]
+        return dict(record=r, live=live)
+    require(args[1] == str(r["rev"]), "Stale revision")
+    if cmd == "claim":
+        if len(args) == 5:
+            require(args[3] == "--merged" and not r["merge"] and r["worktree"],
+                    "Expected --merged CONFIRMATION for an unrecorded merge")
+            r.update(phase="record", merge=args[4], next="Reconcile completion", role="cto")
+        r.update(provider=args[2], token=secrets.token_hex(16))
+    else:
+        require(args[2] == r["token"], "Stale writer")
+    require(not live.get("missing") or r["phase"] in RECORDING, "Missing bound worktree")
+    if cmd == "finish":
+        require(r["phase"] == "done", "Confirm durable completion first")
+        path.unlink()
+        return dict(finished=r["id"])
+    if cmd == "save":
+        if live and not r["merge"]:
+            r["head"] = live["head"]
+        save(common, store, r, decode(sys.stdin.buffer.read(LIMIT + 1)))
+    r.update(rev=r["rev"] + 1, updated=now())
+    return write(path, r)
+
+
+def main(cmd="", *args):
+    counts = {"list": [0], "show": [1], "start": [1], "save": [3], "claim": [3, 5], "finish": [3]}
+    require(len(args) in counts.get(cmd, []), "Invalid handoff command or arguments")
+    common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
+    store = common / "fabreak" / "handoffs"
+    for directory in (store.parent, store):
+        if cmd == "start":
+            directory.mkdir(mode=0o700, exist_ok=True)
+        if cmd == "list" and not os.path.lexists(directory):
+            return dict(items=[], hints=hints(common))
+        info = directory.lstat()
+        require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid()
+                and not info.st_mode & 0o077, "Expected a private handoff directory")
+
+    # One short lock across records also serializes the duplicate-task check.
+    fd = os.open(store, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH if cmd in ("list", "show") else fcntl.LOCK_EX)
+        return execute(common, store, cmd, args)
+    finally:
+        os.close(fd)
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(main(*sys.argv[1:])))
+    except (ValueError, OSError, RecursionError) as error:
+        print(json.dumps({"error": str(error)}))
+        sys.exit(1)
