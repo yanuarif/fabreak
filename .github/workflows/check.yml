@@ -14,7 +14,7 @@ jobs:
         run: bash tests/forbidden-words.test.sh
       - name: Task worktree test
         run: bash tests/task-worktree.test.sh
-      - name: Plan board and handoff tests
+      - name: Plan board, handoff and Codex tests
         run: python3 -B -m unittest discover -s tests
       - uses: actions/setup-node@v4
         with:

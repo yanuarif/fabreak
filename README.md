@@ -1,6 +1,6 @@
 # fabreak
 
-fabreak coordinates a team of coding agents in **Claude Code** and **Codex**. The Claude Code plugin takes a product from a brief through design, implementation, review and release. The Codex skill shares the same task plans, worktrees and review rules.
+Use fabreak in **Codex** or **Claude Code** to take a product from its first brief through design, implementation, review and release. Each client can run the full workflow on its own. They share the same roles, plans and review rules.
 
 If a session ends mid-task, stop its workers and open the **same local clone** in the other client. Run `$fabreak resume` in Codex or `/fabreak:resume` in Claude Code to pick up the existing branch, worktree and uncommitted edits.
 
@@ -12,13 +12,13 @@ After [installation](#install), open the project you want to work on. Enter thes
 
 | Goal | Claude Code | Codex |
 |---|---|---|
-| Start a product | `/fabreak:new Build a todo API` | Plan in Claude Code |
-| Pick up existing code | `/fabreak:takeover` | Use an existing plan, fix or change |
+| Start a product | `/fabreak:new Build a todo API` | `$fabreak new Build a todo API` |
+| Pick up existing code | `/fabreak:takeover` | `$fabreak takeover` |
 | Fix a bug | `/fabreak:fix Empty titles are accepted` | `$fabreak fix Empty titles are accepted` |
 | Update documentation | `/fabreak:change docs Explain the API` | `$fabreak change docs Explain the API` |
 | Continue interrupted work | `/fabreak:resume` | `$fabreak resume` |
 
-For an existing sprint, Claude Code can dispatch eligible tasks with `/fabreak`. To start **one task** in Codex, give its repository-relative plan path and task number.
+For an existing sprint, use `$fabreak` in Codex or `/fabreak` in Claude Code to dispatch eligible tasks. To start **one task** in Codex, give its repository-relative plan path and task number.
 
 ```text
 $fabreak task docs/plans/sprint-01-todo-api.md 2
@@ -28,7 +28,7 @@ Replace the example with an unchecked task from a plan committed on your default
 
 ## Install
 
-Install the integration for your client. For handoff, install both from the same version of fabreak. Manual handoff starts with **0.16.0**.
+Install only the integration you want to use. For handoff, install both from the same version of fabreak. Manual handoff starts with **0.16.0**. The full Codex workflow starts with **0.17.0**.
 
 - **Local tools** — Git with worktree support and Python 3.9+ as `python3`. Checkpoints use the Python standard library and Unix file locking on macOS or Linux. Git must support `git worktree list --porcelain -z` and `git rev-parse --path-format=absolute`.
 - **Agents** — Each client needs permission to dispatch specialists and access the project, linked worktrees and shared Git directory.
@@ -58,40 +58,26 @@ Every development request starts with /fabreak
 
 ### Install the Codex skill
 
-Run the following in a terminal from the **root of a trusted fabreak checkout**, where `codex/`, `agents/`, `skills/` and `scripts/` are siblings. The installer copies those directories into a standalone package and links the skill into your user skills directory. It leaves any existing installation in place.
+From the root of a trusted fabreak checkout, run the installer in a terminal. It uses the Python standard library. No Claude Code installation, account or configuration is needed.
 
 ```bash
-(
-  set -eu
-  for file in codex/fabreak/SKILL.md agents/cto.md skills/fabreak/handoff.md scripts/handoff.py; do
-    if [ ! -f "$file" ]; then
-      echo "Missing $file. Run this from the fabreak checkout with Codex support." >&2
-      exit 1
-    fi
-  done
-  mkdir -p "$HOME/.local/share" "$HOME/.agents/skills"
-  link="$HOME/.agents/skills/fabreak"
-  if [ -e "$link" ] || [ -L "$link" ]; then
-    echo "Existing fabreak skill. Check its location before updating." >&2
-    exit 1
-  fi
-  package=$(mktemp -d "$HOME/.local/share/fabreak.XXXXXXXX")
-  cp -R codex agents skills scripts "$package/"
-  ln -s "$package/codex/fabreak" "$link"
-  printf 'Installed fabreak in %s\n' "$package"
-)
+python3 scripts/install-codex.py
 ```
 
-Open a fresh Codex session in **your project** and type `$fabreak` to find the skill. Linking directly into the Claude plugin checkout can expose the name `fabreak:fabreak`. The separate copy keeps the name `fabreak`.
+Open a fresh Codex session in **your project**. Try `$fabreak new Build a todo API` in an empty repository or `$fabreak takeover` in an existing codebase. To make fabreak the starting point for development requests, put the following line in the project's `AGENTS.md`. Bootstrap adds it for you.
+
+```text
+Every development request starts with $fabreak
+```
+
+The installer copies the skill and shared workflows to a snapshot under `~/.local/share/` and links `~/.agents/skills/fabreak` to it. Linking directly to the plugin checkout can expose the name `fabreak:fabreak`. The separate package keeps the name `fabreak`.
 
 <details>
 <summary>Update or remove an installation</summary>
 
-The Codex package is a snapshot. Pulling new commits into the fabreak checkout leaves that copy unchanged.
-
-1. Run `readlink "$HOME/.agents/skills/fabreak"`. Confirm it points to the generated package under `~/.local/share/fabreak.XXXXXXXX/codex/fabreak`.
-2. If the target matches your installation, run `unlink "$HOME/.agents/skills/fabreak"`. You can then remove that specific generated package directory.
-3. To update, repeat the installation from the new checkout and open a fresh Codex session.
+- **Update** by running the installer again from an updated checkout. Start a new Codex session. The previous snapshot stays available to running sessions.
+- **Migrate a manual installation** if the installer reports an unmanaged skill. Inspect `readlink "$HOME/.agents/skills/fabreak"`. If it points to your old fabreak snapshot under `~/.local/share/fabreak.XXXXXXXX/codex/fabreak`, run `unlink "$HOME/.agents/skills/fabreak"` and rerun the installer. Leave unrelated files and links in place.
+- **Remove** by verifying and unlinking that same skill link. Once the sessions using a snapshot have ended, you can remove the corresponding snapshot directory printed by the installer. Your Codex portfolio and profiles live separately.
 
 To remove the marketplace plugin separately, run `claude plugin uninstall fabreak@fabreak`.
 
@@ -129,41 +115,32 @@ To switch back, stop the current workers and repeat the same steps in the other 
 
 The worker and coordinator save checkpoints as work progresses, starting at dispatch. They live under `fabreak/handoffs/` in the clone's shared Git directory. The worktree holds the actual edits. **Keep the worktree intact** until the task is complete. Checkpoints exclude chat history, credentials and permission grants.
 
-Both resume commands and `$fabreak task` stop after the selected item and report newly available work. When you resume, you handle branch and worktree cleanup after completion. A normal Claude Code sprint continues dispatching eligible tasks.
+Both resume commands and `$fabreak task` stop after the selected item and report newly available work. When you resume, you handle branch and worktree cleanup after completion. A normal sprint in either client continues dispatching eligible tasks.
 
 **Verification status** — Both directions passed local simulations. Codex CLI also resumed a prepared Claude checkpoint in a live trial. See the [test log](docs/dry-runs.md#live-takeover) for the status of the return to Claude Code.
 
 ## Entries
 
-### Claude Code
+Type `$fabreak` in Codex or `/fabreak` (listed as `/fabreak:fabreak`) in Claude Code to route a request by repository state. You can add a request in plain language or name a workflow. The [shared router](skills/fabreak/routing.md) checks for legacy layouts, unfinished setup and changes that block a sprint. Explicit `resume` runs before ordinary routing.
 
-`/fabreak` (listed as `/fabreak:fabreak`) reads the repository and selects a workflow. Use a named command when you already know what you need. The router checks for legacy layouts, unfinished setup and changes that block the sprint. Explicit `resume` runs before ordinary routing.
+| Codex | Claude Code | When to use it |
+|---|---|---|
+| `$fabreak new` | `/fabreak:new` | Define a product, choose a stack and start Sprint 0 in a new repository. |
+| `$fabreak takeover` | `/fabreak:takeover` | Document an existing codebase that has no brief. |
+| `$fabreak migrate` | `/fabreak:migrate` | Move older plans, specs and glossaries into the current layout or split a single `docs/trd.md` into architecture and sprint documents. |
+| `$fabreak bootstrap` | `/fabreak:bootstrap` | Set up `AGENTS.md` or `CLAUDE.md`, pre-commit checks, branch protection and optional CI. |
+| `$fabreak feature` | `/fabreak:feature` | Plan the next sprint or put new behaviour on the roadmap while a sprint is running. |
+| `$fabreak fix` | `/fabreak:fix` | Reproduce a bug and test the fix. |
+| `$fabreak change` | `/fabreak:change` | Make a standalone `refactor`, `upgrade` or `docs` change. |
+| `$fabreak resume` | `/fabreak:resume` | Continue one interrupted plan task, fix or change. |
+| `$fabreak spike` | `/fabreak:spike` | Investigate feasibility with time-boxed, throwaway code. |
+| `$fabreak triage` | `/fabreak:triage` | Sort open issues, a failing default branch or items from a project intake hook. |
+| `$fabreak board` | `/fabreak:board` | View the plan board. Add `--all` for the portfolio. |
+| `$fabreak release` | `/fabreak:release` | Prepare a release once all tasks are done and the default branch is green. |
 
-| Command | When to use it |
-|---|---|
-| `/fabreak:new` | Define a product, choose a stack and start Sprint 0 in a new repository. |
-| `/fabreak:takeover` | Document an existing codebase that has no brief. |
-| `/fabreak:migrate` | Move older plans, specs and glossaries into the current layout or split a single `docs/trd.md` into architecture and sprint documents. |
-| `/fabreak:bootstrap` | Set up `CLAUDE.md`, pre-commit checks, branch protection and optional CI. |
-| `/fabreak:feature` | Plan the next sprint or put new behaviour on the roadmap while a sprint is running. |
-| `/fabreak:fix` | Reproduce a bug and test the fix. |
-| `/fabreak:change` | Make a standalone `refactor`, `upgrade` or `docs` change. |
-| `/fabreak:resume` | Continue one interrupted plan task, fix or change. |
-| `/fabreak:spike` | Investigate feasibility with time-boxed, throwaway code. |
-| `/fabreak:triage` | Sort open issues, a failing default branch or items from a project intake hook. |
-| `/fabreak:board` | View the plan board. Add `--all` for the portfolio. |
-| `/fabreak:release` | Prepare a release once all tasks are done and the default branch is green. |
+Add `--grill` to `new` or `feature` to have the CTO challenge each interview answer. Use `$fabreak fix --release` or `/fabreak:fix --release` to fix the release branch first and backport the change. Both clients accept `refactor`, `upgrade` and `docs` as shortcuts for `change`.
 
-Add `--grill` to `new` or `feature` to have the CTO challenge each interview answer. Use `/fabreak:fix --release` to fix the release branch first and backport the change to the default branch.
-
-### Codex
-
-| Command | Scope |
-|---|---|
-| `$fabreak task <plan> <number>` | Start one eligible task from a committed plan, including a QA task. |
-| `$fabreak fix <report>` | Investigate a bug and add a regression test. Supports `--release` before the report. |
-| `$fabreak change <kind> <request>` | Refactor without changing behaviour, upgrade a dependency or runtime, or update docs. Use `refactor`, `upgrade` or `docs` as the kind. |
-| `$fabreak resume [work-id]` | Continue one interrupted item from either client. |
+Codex also accepts `$fabreak task <plan> <number>` to start one eligible task, including a QA task.
 
 ## How it works
 
@@ -190,14 +167,14 @@ The router starts a new product, takes over an existing project or selects stand
 ## What it enforces
 
 - **Scope.** Plan before implementation, with standalone paths for fixes and changes. A specialist with a question returns it to the CTO for your answer.
-- **Isolation.** Each task has one active engineer, a `task-<n>-<slug>` branch, a worktree and a PR or MR. Claude Code can run up to three eligible tasks at once. Shared devices, staging environments and databases use a lock.
+- **Isolation.** Each task has one active engineer, a `task-<n>-<slug>` branch, a worktree and a PR or MR. Either client can run up to three eligible tasks at once, subject to available agent slots. Shared devices, staging environments and databases use a lock.
 - **Evidence.** Agents report the test runner's summary line and exit code. A change to a screen also needs screenshots for design review.
 - **Independent review.** The CTO checks the diff against the task and its requirements. Claude Code uses its built-in code review. Codex dispatches a separate reviewer. Security review and dependency audits apply to code changes. Documentation-only changes receive code review and a requirements check.
 - **Fixes.** Important code findings, critical or high security findings, missing requirements and blocking design issues go back to the engineer. After two unsuccessful fix rounds, the CTO asks you how to proceed.
 - **Merge.** The CTO needs your permission, passing CI or qualifying local evidence, a current review of the exact commit and no unresolved human objections. A resumed task gets fresh independent reviews before merge. In Claude Code, granting merge permission adds the host command to `.claude/settings.local.json` where supported.
 - **Recording.** After the host confirms the merge, the CTO checks off the task and records its metrics. It publishes plan updates to the default branch, using a short PR when branch protection requires one. Without a remote, record commits stay local.
 
-Model selection follows the [task and escalation rules](skills/fabreak/board.md#tier). Claude Code uses the CTO's model for judgment calls, Sonnet for routine work and Haiku for lookups when appropriate. Technical requirements, threat models and design systems require at least Opus. Codex selects from its available models. A handoff preserves the review history and fix count.
+Model selection follows the [task and escalation rules](skills/fabreak/board.md#tier). Claude Code uses the CTO's model for judgment calls, Sonnet for routine work and Haiku for lookups when appropriate. In Claude Code, technical requirements, threat models and design systems require at least Opus. Codex selects from its available models. A handoff preserves the review history and fix count.
 
 ## Documents and sprints
 
@@ -224,11 +201,11 @@ Each subsequent sprint covers one PRD, from approval to acceptance. Once you app
 
 ## Design
 
-For projects with screens, choose a design tool in Sprint 0. The brief records the choice and links to the design system.
+For projects with screens, choose a design tool in Sprint 0. Codex supports connected Figma or Pencil tools and written designs. The brief records the choice and links to the design system.
 
 | Tool | Best fit | Requirements |
 |---|---|---|
-| Claude Design | Default for review and comments in the browser | Design access in Claude |
+| Claude Design | Claude Code default for review and comments in the browser | Design access in Claude |
 | Figma | A team or client already works in Figma | Figma MCP server and edit access for writes |
 | Pencil | Versioned `.pen` files in the repository | Pencil app running with the file open and its MCP server |
 | Written design | Projects without a connected design tool | `docs/design-system.md` and the PRD |
@@ -237,7 +214,7 @@ The designer defines reusable tokens and components, then draws the sprint's flo
 
 ## Plan board
 
-In Claude Code, `/fabreak:board` opens a live, read-only board in the desktop preview pane. In a terminal, fabreak prints a local URL and a text summary. The server listens on `127.0.0.1` and stops with the session or the page's **Stop** button.
+Run `$fabreak board` in Codex or `/fabreak:board` in Claude Code for a live, read-only board. Codex shows a local URL. Claude Code can also open the desktop preview pane. In a terminal you get a text summary. The server listens on `127.0.0.1`. Use the page’s **Stop** button to close it.
 
 | Column | Evidence |
 |---|---|
@@ -254,9 +231,9 @@ Press `/` to search, filter by column or open a card for dependencies, branch, w
 
 ## Portfolio
 
-`/fabreak:board --all` opens a read-only overview at `127.0.0.1:7900`. Each row shows one repository's plan, completed and running tasks, median lead time and blocking findings. Select a row to open its board.
+`$fabreak board --all` in Codex and `/fabreak:board --all` in Claude Code open a read-only overview. Their default local ports are 7901 and 7900 respectively. Each row shows one repository's plan, completed and running tasks, median lead time and blocking findings. Select a row to open its board.
 
-`/fabreak:new` and `/fabreak:bootstrap` register projects in `~/.claude/fabreak/repos.md`. To include another repository, add its absolute path on a line starting with `- `.
+Each client keeps a separate data directory. Codex uses `~/.codex/fabreak` by default or `$CODEX_HOME/fabreak` when you set an absolute `CODEX_HOME`. Claude Code uses `~/.claude/fabreak`. The `new` and `bootstrap` entries register the main checkout in that directory’s `repos.md`. To include another repository, add its absolute path on a line starting with `- `.
 
 ```markdown
 # Repositories
@@ -267,7 +244,7 @@ Press `/` to search, filter by column or open a card for dependencies, branch, w
 
 ## Stack templates
 
-fabreak ships without starter projects. To reuse your own repositories, add a table to `~/.claude/fabreak/templates.md`.
+fabreak ships without starter projects. To reuse your own repositories, add a table to `templates.md` in your client’s [data directory](#portfolio).
 
 ```markdown
 | Stack | Repo | Fits |
@@ -277,7 +254,7 @@ fabreak ships without starter projects. To reuse your own repositories, add a ta
 
 Sprint 0 shortlists templates by stack and fit. It copies the selected template without Git history, keeps existing project files and records the template and commit in the brief.
 
-After a release, fabreak updates `~/.claude/fabreak/stacks/<stack>.md` with reusable commands, folder structure, decisions and lessons. Use the same stack key as the template. Profiles stay outside the repository and exclude secrets, environment values, hosts and project identities.
+After a release, fabreak updates `stacks/<stack>.md` in that directory with reusable commands, folder structure, decisions and lessons. Use the same stack key as the template. Profiles stay outside the repository and exclude secrets, environment values, hosts and project identities.
 
 ## Troubleshooting
 
@@ -292,18 +269,19 @@ After a release, fabreak updates `~/.claude/fabreak/stacks/<stack>.md` with reus
 
 ## Limits
 
-- Handoff covers dispatched tasks, fixes and changes in one local clone. Product interviews, planning drafts, spikes, sprint orchestration and releases stay in Claude Code.
-- Scheduled triage uses the Claude desktop app while it is open. A scheduled run stops at the triage table until you choose what to start.
+- Handoff covers dispatched tasks, fixes and changes in one local clone. Finish interviews, planning drafts, spikes, sprint orchestration and releases in the client that started them. Either client can pick up committed documents.
+- Scheduled triage requires a supported Codex automation or the Claude desktop app. Otherwise run triage manually. A scheduled run stops at the triage table until you choose what to start.
 - Deployment, secrets, access changes and other steps that need a person come to you as a checklist. Enter credentials directly in the relevant tool.
-- A repository can define verification and intake hooks in `CLAUDE.md`. Business development and hypothesis research are outside fabreak's scope.
+- A repository can define verification and intake hooks in `AGENTS.md` for Codex or `CLAUDE.md` for Claude Code. Business development and hypothesis research are outside fabreak's scope.
 
 ## Layout
 
 | Files | Responsibility |
 |---|---|
 | [agents/](agents/) | CTO and specialist roles shared by both clients |
-| [skills/fabreak/SKILL.md](skills/fabreak/SKILL.md) · [skills/](skills/) | Claude Code router and command definitions |
-| [codex/fabreak/SKILL.md](codex/fabreak/SKILL.md) | Codex commands and tool mapping |
+| [skills/fabreak/SKILL.md](skills/fabreak/SKILL.md) · [skills/](skills/) | Claude Code startup and shared command definitions |
+| [codex/fabreak/SKILL.md](codex/fabreak/SKILL.md) | Codex commands and [runtime bindings](codex/fabreak/runtime.md) |
+| [install-codex.py](scripts/install-codex.py) · [codex-local.py](scripts/codex-local.py) | Skill installer, Codex data directory and board launcher |
 | [handoff.md](skills/fabreak/handoff.md) · [handoff.py](scripts/handoff.py) | Shared handoff rules and local checkpoint storage |
 | [board.md](skills/fabreak/board.md) · [loop.md](skills/fabreak/loop.md) | Dispatch, permissions, review and completion |
 | [sprint.md](skills/fabreak/sprint.md) · [documents.md](skills/fabreak/documents.md) | Sprint workflow and document templates |

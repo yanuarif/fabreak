@@ -30,7 +30,7 @@
 </g>
 <g><rect x="470" y="76" width="300" height="54" rx="7" fill="#fff" stroke="#1d2420" stroke-width="1.6"/>
 <text x="480" y="89" class="b" fill="#1d2420">ROUTER · CTO</text>
-<text x="480" y="105" class="t">/fabreak  router</text>
+<text x="480" y="105" class="t">$fabreak · /fabreak</text>
 <text x="480" y="120" class="d">reads the state, picks an entry; this session is the CTO</text>
 </g>
 <text x="40" y="162" class="lane">A · New product</text>
@@ -244,13 +244,13 @@
 <path d="M1097,844 L1097,1100 L190,1100 L190,1108" class="ln" marker-end="url(#a)"/>
 <g><rect x="380" y="1110" width="400" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="390" y="1123" class="b" fill="#6b7280">SCRIPT</text>
-<text x="390" y="1139" class="t">/fabreak:board</text>
+<text x="390" y="1139" class="t">$fabreak board · /fabreak:board</text>
 <text x="390" y="1154" class="d">live kanban of docs/plans: steps, worktrees,</text>
-<text x="390" y="1168" class="d">PRs and metrics, in the preview pane</text>
+<text x="390" y="1168" class="d">PRs and metrics, in a browser or preview pane</text>
 </g>
 <g><rect x="800" y="1110" width="400" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="810" y="1123" class="b" fill="#6b7280">SCRIPT</text>
-<text x="810" y="1139" class="t">/fabreak:board --all</text>
+<text x="810" y="1139" class="t">$fabreak board --all · /fabreak:board --all</text>
 <text x="810" y="1154" class="d">the portfolio: one row per repository,</text>
 <text x="810" y="1168" class="d">each opens its board</text>
 </g>

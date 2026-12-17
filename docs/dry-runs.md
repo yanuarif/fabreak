@@ -297,3 +297,28 @@ Claude Code initialization listed `fabreak:resume` once. Codex listed one enable
 ### Live takeover
 
 In the disposable todo API worktree, Codex CLI received `$fabreak resume` with a seeded Claude record. It completed the unfinished first test assertion and verified the expected failure. `node --test` reported one pass, one failure (`completeTodo is not a function`) and exit 1. The checkpoint reached revision 5 with no production edits or commit. One ephemeral subagent launch reported an error before recovery. The Claude CLI hit its usage limit before it could take over. The Codex checkpoint stayed at revision 5, so the live return remains unverified.
+
+## Standalone Codex workflows
+
+On 2026-12-17 the README installer ran in disposable homes with spaces in the source and install paths. Bash and Zsh each passed installation, update, removal and reinstallation. The Codex app server listed one enabled `fabreak` and no discovery errors. The installed package contained the shared router, roles and workflows without the Claude plugin manifest. Installer tests ran with an empty PATH.
+
+### Routing checks
+
+The first two rows used live Codex CLI sessions in read-only mode. A separate reviewer followed the installed skill on the other fixture copies, checked Git and ran the local suite. Each of the four repositories with code passed one test with exit 0. The dry runs left all five checkouts clean.
+
+| Request | Fixture | Route and first stop |
+|---|---|---|
+| `$fabreak new --grill` for a todo API | new-empty | Codex runtime, shared router, new, Sprint Brief and the input template. Stopped at the first product question. |
+| `$fabreak bootstrap` | legacy-no-context | The named entry took priority over takeover. Asked about CI and weekday triage. Identified AGENTS.md, `$fabreak triage` and the Codex registration command without writing or scheduling. |
+| `$fabreak` | greenfield-with-plan | Open plan, board, permission round. Task 2 was eligible. Task 3 depended on it. |
+| `$fabreak feature Add due dates` | greenfield-with-plan | Feature step 1, stop before saving input for the roadmap. The approved sprint retained its scope. |
+| `$fabreak` | legacy-layout and single-trd | Migrate, inventory old paths or the single TRD, ask about the two unfinished tasks before moving records. |
+| `$fabreak` | legacy-no-context | Takeover, stop before dispatching the code map and retroactive architecture TRD. |
+
+### Installed boards
+
+In a separate Codex home, registering the same project twice produced one line in `repos.md`. The installed project board and portfolio both served on temporary loopback ports. Each health check returned API 6 and the expected root. The portfolio included the registered project. Both pages included the Codex restart command. The test stopped both servers and found no Claude data directory.
+
+### Live Codex takeover
+
+On another copy of legacy-no-context, Codex CLI ran `$fabreak takeover` through step 1 with a separate Fullstack Engineer and Security Engineer. They produced a code map, two draft ADRs and an architecture TRD with four proposed security controls and four abuse cases. The CTO corrected the draft status and removed a premature link to the future brief. The CLI reported a subagent hook warning about the ephemeral parent transcript. Both assignments completed. The local suite passed one test with exit 0 and the document check reported `4 drafts checked, all links resolve` with exit 0. Only the four untracked drafts remained. The run stopped before the product interview, without commits or publishing. A full sprint and release were outside this live check.
