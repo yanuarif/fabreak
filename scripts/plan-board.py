@@ -717,7 +717,7 @@ PAGE = r"""<!doctype html>
 
   function setLive(mode) {
     const words = { connecting: "Connecting", live: "Live", retry: "Reconnecting",
-                    stopped: "Stopped · run /fabreak:board" + (NESTED ? " --all" : "") + " to start it again" };
+                    stopped: "Stopped · run " + (NESTED ? "$fabreak board --all or /fabreak:board --all" : "$fabreak board or /fabreak:board") + " to restart" };
     $("live").className = "live live-" + mode;
     $("live").textContent = words[mode];
   }
@@ -1160,7 +1160,7 @@ PORTFOLIO_PAGE = r"""<!doctype html>
   }
   function setLive(mode) {
     const words = { connecting: "Connecting", live: "Live", retry: "Reconnecting",
-                    stopped: "Stopped · run /fabreak:board --all to start it again" };
+                    stopped: "Stopped · run $fabreak board --all or /fabreak:board --all to restart" };
     $("live").className = "live live-" + mode;
     $("live").textContent = words[mode];
   }
@@ -1250,7 +1250,7 @@ PORTFOLIO_PAGE = r"""<!doctype html>
     const focused = document.activeElement && document.activeElement.classList.contains("repo") ? document.activeElement.getAttribute("href") : null;
     main.replaceChildren();
     if (!snap.rows.length) {
-      main.appendChild(el("p", "empty", "No repositories in " + snap.file + ". /fabreak:bootstrap and /fabreak:new add the repository they set up; add others as \"- /path/to/repo\" lines."));
+      main.appendChild(el("p", "empty", "No repositories in " + snap.file + ". The bootstrap and new workflows register projects here. Add others as \"- /path/to/repo\" lines."));
     }
     snap.rows.forEach(function (r) { main.appendChild(row(r)); });
     if (snap.errors.length) main.appendChild(el("p", "errors", "skipped: " + snap.errors.join("; ")));

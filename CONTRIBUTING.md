@@ -1,6 +1,6 @@
 # Contributing
 
-Shared roles live under `agents/`, the Claude router and entries under `skills/`, and the Codex adapter in `codex/fabreak/`. Keep the protocol in `skills/fabreak/handoff.md` and Git storage in `scripts/handoff.py`. Changes are small and reviewable.
+Shared roles live under `agents/`, the shared router in `skills/fabreak/routing.md`, entries under `skills/`, and the Codex adapter in `codex/fabreak/`. Keep client-specific setup in the adapter. Include new runtime resources in `scripts/install-codex.py`. Keep the protocol in `skills/fabreak/handoff.md` and Git storage in `scripts/handoff.py`. Changes are small and reviewable.
 
 ## Before a pull request
 
@@ -21,7 +21,7 @@ Shared roles live under `agents/`, the Claude router and entries under `skills/`
    (cd tests/fixtures/legacy-no-context && node --test)
    ```
 
-3. Keep `skills/fabreak/SKILL.md` under 1,500 tokens. Anything an entry needs goes into that entry's `skills/<entry>/SKILL.md`, not the router. A Claude entry file keeps the opening paragraph that points at the router, and `disable-model-invocation: true`: only the owner types `/fabreak:<entry>`; the router reaches an entry by reading its file.
+3. Keep `skills/fabreak/SKILL.md` and `routing.md` together under 1,500 tokens. Anything an entry needs goes into that entry's `skills/<entry>/SKILL.md`, not the router. A Claude entry file keeps the opening paragraph that points at the router, and `disable-model-invocation: true`: only the owner types `/fabreak:<entry>`; the router reaches an entry by reading its file.
 
 ## Writing rules
 

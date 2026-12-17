@@ -50,5 +50,5 @@ For a docs `change` to a rendered docs site's layout, write the visual direction
 End with exactly one JSON object and nothing around it:
 
 ```
-{"status": "done | needs-owner | blocked", "summary": "", "tool": "claude-design | figma | pencil", "facts": [], "assumptions": [], "blockers": [], "questions": [], "deliverables": [{"name": "design system | canvas | flows", "path": "<reference>"}], "artboards": [{"name": "", "shows": ""}], "findings": [{"artboard": "", "severity": "load-bearing | cosmetic", "detail": "", "screenshot": ""}]}
+{"status": "done | needs-owner | blocked", "summary": "", "tool": "claude-design | figma | pencil | words", "facts": [], "assumptions": [], "blockers": [], "questions": [], "deliverables": [{"name": "design system | canvas | flows", "path": "<reference>"}], "artboards": [{"name": "", "shows": ""}], "findings": [{"artboard": "", "severity": "load-bearing | cosmetic", "detail": "", "screenshot": ""}]}
 ```
