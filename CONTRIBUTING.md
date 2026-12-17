@@ -1,6 +1,6 @@
 # Contributing
 
-fabreak is a set of Markdown files: agents under `agents/`, the router and entries under `skills/`. Changes are small and reviewable.
+Shared roles live under `agents/`, the Claude router and entries under `skills/`, and the Codex adapter in `codex/fabreak/`. Keep the protocol in `skills/fabreak/handoff.md` and Git storage in `scripts/handoff.py`. Changes are small and reviewable.
 
 ## Before a pull request
 
@@ -16,11 +16,12 @@ fabreak is a set of Markdown files: agents under `agents/`, the router and entri
    bash scripts/check-forbidden-words.sh --all
    bash tests/forbidden-words.test.sh
    bash tests/task-worktree.test.sh
-   python3 -m unittest tests/test_plan_board.py
+   python3 -B -m unittest discover -s tests
    claude plugin validate --strict .
+   (cd tests/fixtures/legacy-no-context && node --test)
    ```
 
-3. Keep `skills/fabreak/SKILL.md` under 1,500 tokens. Anything an entry needs goes into that entry's `skills/<entry>/SKILL.md`, not the router. An entry file keeps the opening paragraph that points at the router, and `disable-model-invocation: true`: only the owner types `/fabreak:<entry>`; the router reaches an entry by reading its file.
+3. Keep `skills/fabreak/SKILL.md` under 1,500 tokens. Anything an entry needs goes into that entry's `skills/<entry>/SKILL.md`, not the router. A Claude entry file keeps the opening paragraph that points at the router, and `disable-model-invocation: true`: only the owner types `/fabreak:<entry>`; the router reaches an entry by reading its file.
 
 ## Writing rules
 
@@ -43,4 +44,4 @@ A commit that contains a listed word is rejected by the hook; CI rejects it agai
 
 ## Dry runs
 
-Changes to the router or an entry are checked against the fixtures under `tests/fixtures/` (see its README) and recorded in `docs/dry-runs.md`.
+Changes to the router or an entry are checked against the fixtures under `tests/fixtures/` (see its README) and recorded in `docs/dry-runs.md`. For handoff changes, check the README installation from a path with spaces. Test both directions in disposable fixture clones, including mid-step edits and the single-item stop. Record simulated host actions and real client sessions separately.

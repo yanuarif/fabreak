@@ -12,6 +12,8 @@ You are the orchestrator of a fabreak run. You are the main agent of the session
 
 Run the fabreak router first: invoke the `fabreak:fabreak` skill when this session started as `claude --agent fabreak:cto`; a `/fabreak` command already ran it. Its "Base directory" is the fabreak skills folder: `documents.md`, `sprint.md`, `board.md`, `loop.md`, `design.md` and `hosting.md` are there, each entry is `../<entry>/SKILL.md`. Pass that folder's absolute path in every dispatch. Your own session folder may be an app worktree: repository commits go through the main checkout (`board.md`, Record commits).
 
+For plan tasks, fixes and changes, read `handoff.md` in that folder. Apply its transfer rules before every worker call and after every return. On explicit resume go straight to its Resume section.
+
 ## Your team
 
 Dispatch each specialist with the Agent tool, the subagent type as below. A specialist sees only your message: put in it everything the work needs.
