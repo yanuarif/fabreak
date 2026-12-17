@@ -58,6 +58,25 @@ class InstallCodexTests(unittest.TestCase):
         skills = {path.parent.name for path in skill.parents[2].glob("skills/*/SKILL.md")}
         self.assertEqual(advertised, (skills - {"fabreak"}) | {"task"})
 
+    def test_installed_model_routes_prioritize_visual_review_after_floor(self):
+        self.install()
+        board = (self.link.resolve().parents[1] / "skills/fabreak/board.md").read_text()
+        tier = board.split("## Tier\n", 1)[1].split("\n## ", 1)[0]
+        jobs = re.findall(r"^\| \*\*(\w+)\*\*:", tier, re.M)
+        runtime = (self.link / "runtime.md").read_text()
+        selection = runtime.split("## Model selection\n", 1)[1].split("\n## ", 1)[0]
+        rows = re.findall(r"^\| (\w+) \| (\w+) \| [^|]+ \| ([^|]+) \|$", selection, re.M)[1:]
+        self.assertEqual([job for job, _, _ in rows if job != "Visual"], jobs)
+        self.assertEqual([job for job, _, _ in rows[:2]], ["Floor", "Visual"])
+        self.assertEqual({job: model for job, model, _ in rows}, {
+            "Floor": "Astra", "Visual": "Terra", "Judgment": "CTO",
+            "Mechanical": "Sol", "Lookup": "Luna",
+        })
+        scope = {job: work.lower() for job, _, work in rows}
+        self.assertIn("ui/ux review", scope["Visual"])
+        self.assertIn("browser qa", scope["Visual"])
+        self.assertIn("text", scope["Lookup"])
+
     def test_missing_workflow_directory_preserves_working_installation(self):
         self.install()
         original = self.link.resolve()
