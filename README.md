@@ -174,7 +174,13 @@ The router starts a new product, takes over an existing project or selects stand
 - **Merge.** The CTO needs your permission, passing CI or qualifying local evidence, a current review of the exact commit and no unresolved human objections. A resumed task gets fresh independent reviews before merge. In Claude Code, granting merge permission adds the host command to `.claude/settings.local.json` where supported.
 - **Recording.** After the host confirms the merge, the CTO checks off the task and records its metrics. It publishes plan updates to the default branch, using a short PR when branch protection requires one. Without a remote, record commits stay local.
 
-Model selection follows the [task and escalation rules](skills/fabreak/board.md#tier). Claude Code uses the CTO's model for judgment calls, Sonnet for routine work and Haiku for lookups when appropriate. In Claude Code, technical requirements, threat models and design systems require at least Opus. Codex selects from its available models. A handoff preserves the review history and fix count.
+The [task and escalation rules](skills/fabreak/board.md#tier) select a model for each assignment. Both clients use the CTO's model for judgment calls. Claude Code uses Sonnet for routine work, Haiku for lookups and at least Opus for technical requirements, threat models and design systems.
+
+The [Codex runtime](codex/fabreak/runtime.md#model-selection) uses Terra for visual checks. For example, QA can write a fully specified browser test on Sol and use Terra to explore the live UI during sprint review. Looking up a version in the browser still uses Luna. Codex reports any fallback. A handoff preserves the review history and fix count.
+
+If your client requires an explicit request, you can include the following instruction with `$fabreak`.
+
+> Use Astra with high reasoning effort for technical requirements, threat models and design systems. Use Terra for UI/UX reviews, screenshot comparisons and interactive browser QA, Sol for fully specified tasks, and Luna for read-only external text lookups. Use the CTO's model for other judgment calls, with high effort for root cause analysis.
 
 ## Documents and sprints
 

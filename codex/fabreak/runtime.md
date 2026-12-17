@@ -17,12 +17,30 @@ Follow the shared entry steps with these substitutions.
 - For manual triage record `Triage is manual: run $fabreak triage`. Only schedule an explicitly requested weekday run using an available Codex automation tool, the main checkout, local time and `$fabreak triage`. Check for an existing schedule first. If unavailable, explain and record manual triage. A scheduled run stops at the triage table.
 - For bootstrap step 6 and new step 3, use `python3 "<package>/scripts/codex-local.py" register` in each repository instead of the shell block. Done when its main checkout appears once in the Codex data directory's `repos.md`.
 
+## Model selection
+
+For each new specialist, including reviewers, classify the **job** using `board.md`, Tier. Codex adds Visual for work that requires inspecting images or operating a UI. Take the first matching row below. This table replaces Claude's model names, role frontmatter and model-switch prompts.
+
+| Job | Model | Reasoning effort | Work |
+|---|---|---|---|
+| Floor | Astra | `high` | TRDs, threat models and design systems |
+| Visual | Terra | model default | UI/UX review, comparing screenshots with mockups, browser QA including exploratory flows and visible keyboard focus |
+| Judgment | CTO | `high` for root cause analysis, otherwise the CTO's effort | Other judgment calls, including test planning and diagnosis |
+| Mechanical | Sol | model default | Fully specified work, including writing automated e2e tests |
+| Lookup | Luna | model default | Read-only external text lookups, including documentation and dependency versions |
+
+Classify by the requested outcome. Running a test suite from the CLI keeps its shared tier. Reading documentation in a browser stays Lookup. Diagnosing a bug from a report with a screenshot stays Judgment. For Visual, verify access to the required images or browser tools before starting.
+
+- Check `list_agent_models` when available. Pick the current offered ID in each family. If Terra is missing, use the CTO's model for Visual. If Luna is missing, try Sol. If Sol is missing, use the CTO. Keep the CTO's model for Mechanical and Lookup when it is already as cheap or cheaper. For Floor use the most capable available model if Astra is missing.
+- Respect the owner's choices and client restrictions. If Codex requires an explicit request for overrides and none was given, offer the proposed models and efforts once before the first affected dispatch, alongside the permission round when possible. If overrides are unavailable or declined, use the client defaults and explain why.
+- Pass the selected ID as `model` on `spawn_agent`. Omit it for the CTO's model. Set `reasoning_effort` for high effort when supported. Use `fork_turns="none"` for either override when required. Send the complete assignment below, including relevant decisions and constraints, since a fresh worker has no chat history.
+- Apply `board.md`, Going up, once for an eligible cheaper model. Keep the same worktree, PR and progress. On resume preserve prior metrics and escalation history per `handoff.md`. Done when each dispatch reports its row, model and effort, including any fallback. Use the actual model ID for Tier when known and mark unverified settings as such.
+
 ## Specialists and gates
 
 - Use the question tool or chat. Respect Codex permissions and the permission round. Skip Claude's `update-config` and allowlists. Never transfer permissions from a different session. If a required capability or authorization is missing, report the blocked step and pause. Save the pending action per `handoff.md` when holding a checkpoint.
 - For each Agent call dispatch a fresh Codex subagent. Map `fabreak:<role>` to `<package>/agents/<role>.md`. Provide that file, this runtime, the absolute package and guide paths, provider, assignment and permissions from the CTO's dispatch message. Use follow-ups to the active specialist instead of SendMessage. After a switch restore the assignment with a fresh specialist. Write record drafts such as the brief, PRD and TRDs in the main checkout. Respect the three-engineer limit and available capacity.
 - During replan, replace `TaskStop` with a request to the withdrawn worker to save and return control, then stop it with the available agent controls. Verify it has stopped before reassigning. Preserve the checkpoint and unmerged branch. Pause if the return or stop cannot be confirmed.
-- Apply the job and escalation rules in `board.md` with available Codex models. Inherit by default, use high effort for Floor and root cause work when supported, and skip Claude model prompts. Report the actual tier. Preserve prior metrics on continuation.
 - For every new isolated assignment (including docs changes, QA builds, spikes, bootstrap and release), create one linked worktree with `git worktree add -b <branch> <unused-absolute-path> <verified-base-ref>`. The designated writer does this once. Fetch only when there is a remote. Use the reconciled worktree on continuation. Run all worker commands and edits there, skipping redundant branch creation. Follow the entry's branch naming and checkpoint rules.
 - For code review dispatch an independent read-only reviewer of the full PR diff for defects, regressions and missing tests. Require severity (important, nit or pre_existing), file, line, impact and remedy. The CTO checks the spec. For security use a separate Security Engineer's manual checklist and audit. Dispatch a separate designer when required. Apply `loop.md` including its docs exception and merge gates.
 - For design use the integrations listed in Codex and verify access with a read call. Offer Figma, Pencil or written design (`words` in `design.md`) for a new choice, including UI spikes. For words, describe spike variations in the spike report. Keep an approved tool and references. If unavailable, ask the owner to restore access or approve a change before continuing.
