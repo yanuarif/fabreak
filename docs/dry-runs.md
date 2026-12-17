@@ -286,7 +286,9 @@ The helper, Git and Node ran locally. The clients' choices, grants, review passe
 
 A cutoff after opening PR 7 reused the same request. Fresh review passes on unchanged and changed heads brought the count to three. No grant traveled with the record. A local fast-forward stood in for the host merge. With the worktree removed before recording, a confirmed claim allowed one tick with metrics. A further interruption after that tick needed only completion. Task 3 had no branch or edits, and no checkpoint was tracked.
 
-A simulated cutoff immediately after creating a release backport left the merged parent and waiting child visible in `list`. Selecting the child led back to the parent ID. The helper rejected child claims and saves, then rejected child removal while the parent was still listed as done. After finishing the parent the original backport could be claimed and updated. A duplicate start failed.
+After takeover of a merged release fix, the previous writer could no longer create the backport. The current writer created it with `start claude <parent-revision> <parent-token>`. The child stored neither parent token. A simulated cutoff left the merged parent and waiting child visible in `list`. Selecting the child led back to the parent ID. The helper rejected child claims and saves, then rejected child removal while the parent was still listed as done. After finishing the parent the original backport could be claimed and updated. A duplicate start failed.
+
+With Task 2 in two plans, the Sprint 02 board showed Sprint 01's branch when it was the only candidate, then no branch when both existed. The exact plan path and task number in `list` distinguished the two. From Sprint 02's worktree a dry run for Sprint 01 targeted the verified repository, PR 7 and reviewed SHA, with the same PR for confirmation. Both worktrees remained intact. Only local CLI help and command templates were checked. No host request ran.
 
 ### Client checks
 

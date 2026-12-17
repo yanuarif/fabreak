@@ -53,7 +53,7 @@ Run `date -u +%Y-%m-%dT%H:%MZ` once before the first dispatch of a round: that i
 4. The git permissions from the round. Merge is never the engineer's.
 5. `Started: <time>` and `Tier: <model id> (<row from Tier>: <the files, for Mechanical | the design choice left or the job, otherwise>)`, with `, effort high` when Tier sets it.
 
-A task that already has a branch `task-<n>-*` (an earlier run stopped, or its PR is open) is dispatched to continue on that branch: the message names it and the PR, if any. A task whose dependencies are not ticked waits in the plan; the CTO dispatches it when they are (Done). Keep each engineer's agent id (after Going up, the new one): fix rounds and review comments go to the same agent with `SendMessage`. Done when every task that can run has an engineer, and no more than three run.
+Treat `task-<n>-*` as a hint only. Exclude branches, worktrees and PRs bound to other records in `list`, including the same task number in another plan. For older work without a binding, verify the exact plan path and task against the diff, progress and PR. Never infer ownership from the number or board alone. Ask the owner if uncertain. For a verified continuation name the branch, worktree and PR, if any, in the message. A task whose dependencies are not ticked waits in the plan; the CTO dispatches it when they are (Done). Keep each engineer's agent id (after Going up, the new one): fix rounds and review comments go to the same agent with `SendMessage`. Done when every task that can run has an engineer, and no more than three run.
 
 ## Owner steps
 
@@ -63,7 +63,7 @@ A step only a human can take (secrets, deploys, store consoles, branch protectio
 
 When a task's PR or MR merges (loop.md, Merge):
 
-1. Follow `handoff.md`, Recording, first. Except on resume, after verifying the worktree is clean, remove the engineer's worktree and local branch (`git worktree remove <path>`, `git branch -D <branch>`; the host already deleted the remote one). Then, as a record commit, tick the task (`- [x]` on its steps), and add its metrics under the task's last step after one blank line: `Metrics: lead <d> · work <d> · review <n> · load-bearing <n> · tier <model id>` (loop.md, Metrics). Commit message: "Tick <task title>".
+1. Follow `handoff.md`, Recording, first. Except on resume, after verifying the worktree is clean, remove the engineer's worktree and local branch (`git worktree remove <path>`, `git branch -D <branch>`). Then, as a record commit, tick the task (`- [x]` on its steps), and add its metrics under the task's last step after one blank line: `Metrics: lead <d> · work <d> · review <n> · load-bearing <n> · tier <model id>` (loop.md, Metrics). Commit message: "Tick <task title>".
 2. Finish the record per handoff.md. Both resume commands and Codex task stop here, reporting eligible tasks or sprint review. Otherwise dispatch every waiting task whose dependencies are now all ticked, in plan order, while fewer than three engineers run.
 3. When the plan's last task is ticked: `sprint.md`, Review, then Retro.
 
@@ -71,7 +71,7 @@ For an entry without a plan the merged PR or MR is the record. Done when every t
 
 ## Plan board
 
-In the desktop app, "Show the board" opens the plan board: a live, read-only page of the plan's tasks in Backlog, In progress, Review and Done. A task's column comes from its steps, the worktree on its branch (a commit past the default branch, an uncommitted change, or a step ticked in the engineer's progress file, `fullstack-engineer.md` step 2, is In progress) and its PR (open is Review, merged is Done; `gh`, GitHub only), and the page updates as any of them changes. A branch belongs to a task by its title or its number (`task-3-editor`). Besides `- [ ]` and `- [x]`, the board reads `- [/]` as a step being worked on and `- [-]` as a skipped step. Each task shows its metrics as chips: from the plan's `Metrics:` line once ticked, live from the progress file before that; the header sums them for the plan. Run the steps of the `board` command, `${CLAUDE_PLUGIN_ROOT}/skills/board/SKILL.md`. Done when the pane shows the board.
+In the desktop app, "Show the board" opens the plan board: a live, read-only page of the plan's tasks in Backlog, In progress, Review and Done. A task's column comes from its steps, the worktree on its branch (a commit past the default branch, an uncommitted change, or a step ticked in the engineer's progress file, `fullstack-engineer.md` step 2, is In progress) and its PR (open is Review, merged is Done; `gh`, GitHub only), and the page updates as any of them changes. The board guesses by title or number (`task-3-editor`). When two plans share a task number and both files exist in a checkout, it can show another plan's branch or no branch. Use Dispatch for ownership. Besides `- [ ]` and `- [x]`, the board reads `- [/]` as a step being worked on and `- [-]` as a skipped step. Each task shows its metrics as chips: from the plan's `Metrics:` line once ticked, live from the progress file before that; the header sums them for the plan. Run the steps of the `board` command, `${CLAUDE_PLUGIN_ROOT}/skills/board/SKILL.md`. Done when the pane shows the board.
 
 ## CLI fallback
 

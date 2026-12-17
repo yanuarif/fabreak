@@ -210,7 +210,7 @@ def write(path, record):
     return record
 
 
-def start(store, provider, patch):
+def start(store, provider, patch, parent_rev=None, parent_token=None):
     require(patch.keys() <= ASSIGNMENT.keys() | PROGRESS.keys(), "Invalid start fields")
     require(patch.get("phase", "dispatch") == "dispatch", "Start before dispatch")
     r = dict(ASSIGNMENT, **PROGRESS, **BINDING)
@@ -227,9 +227,15 @@ def start(store, provider, patch):
             require((r["plan"], r["task"]) != (old["plan"], old["task"]),
                     f"Resume existing task {old['id']}")
     if r["previous"]:
-        require(any(o["id"] == r["previous"] and o["entry"] == r["entry"] and o["merge"]
-                    for o in records), "Expected a merged previous stage")
+        parent = next((o for o in records if o["id"] == r["previous"]), None)
+        require(parent and parent["entry"] == r["entry"] and parent["merge"],
+                "Expected a merged previous stage")
+        require(parent_rev == str(parent["rev"]), "Stale or missing parent revision")
+        require(provider == parent["provider"] and parent_token == parent["token"],
+                "Expected current parent writer")
         require(all(o["previous"] != r["previous"] for o in records), "Stage already started")
+    else:
+        require(parent_rev is None and parent_token is None, "Unexpected parent credentials")
     return write(store / (r["id"] + ".json"), r)
 
 
@@ -269,7 +275,7 @@ def execute(common, store, cmd, args):
         items = [{k: r[k] for k in fields} for r in map(read, sorted(store.glob("*.json")))]
         return dict(items=items, hints={} if items else hints(common))
     if cmd == "start":
-        return start(store, args[0], decode(sys.stdin.buffer.read(LIMIT + 1)))
+        return start(store, args[0], decode(sys.stdin.buffer.read(LIMIT + 1)), *args[1:])
 
     path = store / (work_id(args[0]) + ".json")
     r = read(path)
@@ -304,7 +310,7 @@ def execute(common, store, cmd, args):
 
 
 def main(cmd="", *args):
-    counts = {"list": [0], "show": [1], "start": [1], "save": [3], "claim": [3, 5], "finish": [3]}
+    counts = {"list": [0], "show": [1], "start": [1, 3], "save": [3], "claim": [3, 5], "finish": [3]}
     require(len(args) in counts.get(cmd, []), "Invalid handoff command or arguments")
     common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
     store = common / "fabreak" / "handoffs"
