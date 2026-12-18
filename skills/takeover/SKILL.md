@@ -11,11 +11,11 @@ Entry `takeover` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/S
 
 ## When
 
-First contact with code that fabreak has not seen: no `docs/brief.md`, source files present, no legacy layout (that is `migrate`). The repo stays on the owner's hosting; hosting.md detects it.
+First contact with code that fabreak has not seen: no `docs/fabreak/brief.md`, source files present, no legacy layout (that is `migrate`). The repo stays on the owner's hosting; hosting.md detects it.
 
 ## Steps
 
-1. **Code map and retroactive architecture TRD** — Dispatch `fabreak:fullstack-engineer` without a worktree, in the main checkout, read-only on the code, with the question "What does this codebase do, and how is it built, tested and run?" and the instruction to draft a retroactive architecture TRD (`agents/fullstack-engineer.md`, Other work): `docs/research/<date>-codebase-map.md`, `docs/trd/sprint-00-architecture.md` with The actual design as the code is today, its Seams and its Fragile parts, and retroactive ADRs for decisions visible in the code. Then `fabreak:security-engineer` adds the system-level threat model (`agents/security-engineer.md`, Threat model). Done when both are `done`.
+1. **Code map and retroactive architecture TRD** — Dispatch `fabreak:fullstack-engineer` without a worktree, in the main checkout, read-only on the code, with the question "What does this codebase do, and how is it built, tested and run?" and the instruction to draft a retroactive architecture TRD (`agents/fullstack-engineer.md`, Other work): `docs/fabreak/research/<date>-codebase-map.md`, `docs/fabreak/trd/sprint-00-architecture.md` with The actual design as the code is today, its Seams and its Fragile parts, and retroactive ADRs for decisions visible in the code. Then `fabreak:security-engineer` adds the system-level threat model (`agents/security-engineer.md`, Threat model). Done when both are `done`.
 2. **Retroactive brief** — `sprint.md`, Brief, steps 1 to 3 only (its approval and commit come with the architecture TRD's in step 3), with the code map as context: the owner's input, a Q&A that asks what the code cannot tell (who uses it, what matters now, what is wrong), Terms taken from the code's own words, and a roadmap whose first rows address the fragile parts the owner wants fixed. Done when the brief draft exists.
 3. **Approval** — An interview round on the brief's summary and roadmap and the architecture TRD's summary and its list of fragile parts. One record commit of the input, the map, the architecture TRD, the ADRs and the brief, so the router never sees a brief without its architecture TRD. Done when the owner approved.
 4. **Bootstrap** — The `bootstrap` entry: `CLAUDE.md`, the CI question, pre-commit and the owner steps.
@@ -24,7 +24,7 @@ First contact with code that fabreak has not seen: no `docs/brief.md`, source fi
 
 ## Artifacts
 
-`docs/research/`, `docs/inputs/`, `docs/brief.md`, `docs/trd/sprint-00-architecture.md`, `docs/adr/`, `CLAUDE.md`, the characterization suite, the first sprint's PRD, TRD and plan.
+`docs/fabreak/research/`, `docs/fabreak/inputs/`, `docs/fabreak/brief.md`, `docs/fabreak/trd/sprint-00-architecture.md`, `docs/fabreak/adr/`, `CLAUDE.md`, the characterization suite, the first sprint's PRD, TRD and plan.
 
 ## Stop asking when
 

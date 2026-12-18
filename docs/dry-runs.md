@@ -322,3 +322,17 @@ In a separate Codex home, registering the same project twice produced one line i
 ### Live Codex takeover
 
 On another copy of legacy-no-context, Codex CLI ran `$fabreak takeover` through step 1 with a separate Fullstack Engineer and Security Engineer. They produced a code map, two draft ADRs and an architecture TRD with four proposed security controls and four abuse cases. The CTO corrected the draft status and removed a premature link to the future brief. The CLI reported a subagent hook warning about the ephemeral parent transcript. Both assignments completed. The local suite passed one test with exit 0 and the document check reported `4 drafts checked, all links resolve` with exit 0. Only the four untracked drafts remained. The run stopped before the product interview, without commits or publishing. A full sprint and release were outside this live check.
+
+## Project documents under docs/fabreak/
+
+On 2026-12-18 a script installed the Codex package in a disposable home with spaces in its path and inspected copies of all five fixtures in fresh Git repositories. These were local checks of the shared routing rules, board loader and handoff CLI. No live client session ran. Each fixture with code passed one Node test with exit 0.
+
+| Fixture | Route and first stop |
+|---|---|
+| new-empty | New, before collecting input for the brief. |
+| greenfield-with-plan | Open plan in `docs/fabreak/plans/`, before the permission round. Tasks 2 and 3 remained open. |
+| single-trd | Migrate, before asking when to move the records and split the product TRD. |
+| legacy-layout | Migrate, before confirming ownership of the early plans and specs. The board skipped the Superpowers folder. |
+| legacy-no-context | Takeover, before dispatching the code map. |
+
+A separate copy of greenfield-with-plan recreated the flat layout with an unrelated guide and Superpowers plan. A simulated move with `git mv` and updated links preserved the owner's input and both unrelated files byte for byte. The board and handoff discovery found the same sprint plan before and after the move, with tasks 2 and 3 open. The project document links resolved.

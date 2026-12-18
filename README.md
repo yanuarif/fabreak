@@ -21,7 +21,7 @@ After [installation](#install), open the project you want to work on. Enter thes
 For an existing sprint, use `$fabreak` in Codex or `/fabreak` in Claude Code to dispatch eligible tasks. To start **one task** in Codex, give its repository-relative plan path and task number.
 
 ```text
-$fabreak task docs/plans/sprint-01-todo-api.md 2
+$fabreak task docs/fabreak/plans/sprint-01-todo-api.md 2
 ```
 
 Replace the example with an unchecked task from a plan committed on your default branch. Its dependencies must already be complete. If the task has a checkpoint, use `resume` instead.
@@ -127,7 +127,7 @@ Type `$fabreak` in Codex or `/fabreak` (listed as `/fabreak:fabreak`) in Claude 
 |---|---|---|
 | `$fabreak new` | `/fabreak:new` | Define a product, choose a stack and start Sprint 0 in a new repository. |
 | `$fabreak takeover` | `/fabreak:takeover` | Document an existing codebase that has no brief. |
-| `$fabreak migrate` | `/fabreak:migrate` | Move older plans, specs and glossaries into the current layout or split a single `docs/trd.md` into architecture and sprint documents. |
+| `$fabreak migrate` | `/fabreak:migrate` | Move existing fabreak records into `docs/fabreak/` and split a single product TRD if needed. |
 | `$fabreak bootstrap` | `/fabreak:bootstrap` | Set up `AGENTS.md` or `CLAUDE.md`, pre-commit checks, branch protection and optional CI. |
 | `$fabreak feature` | `/fabreak:feature` | Plan the next sprint or put new behaviour on the roadmap while a sprint is running. |
 | `$fabreak fix` | `/fabreak:fix` | Reproduce a bug and test the fix. |
@@ -184,19 +184,21 @@ If your client requires an explicit request, you can include the following instr
 
 ## Documents and sprints
 
-You review three documents during a sprint — the product brief, the product requirements document (PRD) and the sprint technical requirements document (TRD).
+Fabreak keeps its project documents together in `docs/fabreak/`. You review three documents during a sprint — the product brief, the product requirements document (PRD) and the sprint technical requirements document (TRD).
 
 | Document | Location | Purpose |
 |---|---|---|
-| Brief | `docs/brief.md` | Problem, users, goals, constraints, stack, roadmap, decisions and glossary |
-| Sprint PRD | `docs/prd/sprint-<NN>-<slug>.md` | User stories, acceptance criteria, flows, screens and test ideas |
-| Architecture TRD | `docs/trd/sprint-00-architecture.md` | Current architecture, decisions, security controls and links to sprint TRDs |
-| Sprint TRD | `docs/trd/sprint-<NN>-<slug>.md` | Technical changes, new decisions, security controls and testing strategy |
-| Plan | `docs/plans/sprint-<NN>-<slug>.md` | Tasks, dependencies, steps and metrics shown on the board |
+| Brief | `docs/fabreak/brief.md` | Problem, users, goals, constraints, stack, roadmap, decisions and glossary |
+| Sprint PRD | `docs/fabreak/prd/sprint-<NN>-<slug>.md` | User stories, acceptance criteria, flows, screens and test ideas |
+| Architecture TRD | `docs/fabreak/trd/sprint-00-architecture.md` | Current architecture, decisions, security controls and links to sprint TRDs |
+| Sprint TRD | `docs/fabreak/trd/sprint-<NN>-<slug>.md` | Technical changes, new decisions, security controls and testing strategy |
+| Plan | `docs/fabreak/plans/sprint-<NN>-<slug>.md` | Tasks, dependencies, steps and metrics shown on the board |
 
-The CTO saves your original input in `docs/inputs/`. Architecture decision records (ADRs) in `docs/adr/` capture decisions that are hard to reverse. A new ADR supersedes an older decision. See the [document templates](skills/fabreak/documents.md).
+The CTO saves your original input in `docs/fabreak/inputs/`. Architecture decision records (ADRs) in `docs/fabreak/adr/` capture decisions that are hard to reverse. A new ADR supersedes an older decision. See the [document templates](skills/fabreak/documents.md).
 
-**Sprint 0** establishes the stack, optional starter template, design system, architecture, first ADR and repository setup. For repositories using fabreak 0.14 or earlier, the router offers migration first.
+**Upgrading an existing project** — Run `$fabreak migrate` or `/fabreak:migrate` to review the files and choose when to move them. Finish active handoffs first. The board and handoff discovery still read `docs/plans/` in projects with `docs/brief.md` until `docs/fabreak/` exists. Unrelated documentation, including separate Superpowers plans, stays in place.
+
+**Sprint 0** establishes the stack, optional starter template, design system, architecture, first ADR and repository setup.
 
 Each subsequent sprint covers one PRD, from approval to acceptance. Once you approve the scope, new ideas go on the roadmap. A change that blocks the current sprint triggers replanning.
 
@@ -214,7 +216,7 @@ For projects with screens, choose a design tool in Sprint 0. Codex supports conn
 | Claude Design | Claude Code default for review and comments in the browser | Design access in Claude |
 | Figma | A team or client already works in Figma | Figma MCP server and edit access for writes |
 | Pencil | Versioned `.pen` files in the repository | Pencil app running with the file open and its MCP server |
-| Written design | Projects without a connected design tool | `docs/design-system.md` and the PRD |
+| Written design | Projects without a connected design tool | `docs/fabreak/design-system.md` and the PRD |
 
 The designer defines reusable tokens and components, then draws the sprint's flows and screens for PRD approval. During review, the designer compares screenshots with the approved artboards against WCAG 2.1 AA. QA checks keyboard navigation and runs automated accessibility tests. You can perform a screen reader pass during the demo.
 

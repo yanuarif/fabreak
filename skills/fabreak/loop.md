@@ -24,7 +24,7 @@ For other entries such as bootstrap and release, run the requested review and me
 
 ### The plan file
 
-The plan belongs to the CTO. An engineer never edits it: parallel branches that each edit the plan conflict at merge. A finding about the plan (a wrong split, a surprise in the code, a follow-up task) comes back under `for_the_plan` and in the PR or MR body under "For the plan"; the CTO records it when it ticks the task. Done when `git diff <merge-base> <branch> --stat -- docs/plans` is empty.
+The plan belongs to the CTO. An engineer never edits it: parallel branches that each edit the plan conflict at merge. A finding about the plan (a wrong split, a surprise in the code, a follow-up task) comes back under `for_the_plan` and in the PR or MR body under "For the plan"; the CTO records it when it ticks the task. Done when `git diff <merge-base> <branch> --stat -- docs/fabreak/plans` is empty.
 
 ### Metrics
 

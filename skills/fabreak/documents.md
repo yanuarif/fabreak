@@ -1,16 +1,21 @@
 # Documents
 
+Keep project records under `docs/fabreak/`. Paths in the templates start at the repository root unless they are relative Markdown links.
+
 The owner reads three documents: the **brief**, the current **PRD** and the current **sprint TRD** (the **architecture TRD** at Sprint 0, and the parts of it that change). Everything else is for the agents (the plan, shown on the plan board) or for reference (the ADRs). Each document has one owner who writes it; the CTO commits it as a record commit (board.md).
 
 | File | Written by | How many | Lifetime |
 |---|---|---|---|
-| `docs/inputs/<date>-<slug>.md` | the owner, saved verbatim by the CTO | one per request that starts a brief or changes it | never edited |
-| `docs/brief.md` | CTO | one per product (repository) | living, with a Changes section |
-| `docs/prd/sprint-<NN>-<slug>.md` | Product Manager; Test ideas by QA | one per sprint | frozen when the sprint's review ends, except its Status line |
-| `docs/trd/sprint-00-architecture.md` | Fullstack Engineer; Security by the Security Engineer; QA moves abuse cases out of it | one per product, from Sprint 0 | living; each sprint's architecture changes are folded in at its retro |
-| `docs/trd/sprint-<NN>-<slug>.md` | Fullstack Engineer; Security by the Security Engineer; Testing strategy by QA | one per sprint, the slug of its PRD | frozen when the sprint is accepted, except its Status line |
-| `docs/adr/NNNN-<slug>.md` | whoever writes the TRD decision | one per one-way-door decision | never edited, only its Status line |
-| `docs/plans/sprint-<NN>-<slug>.md` | Product Manager | one per sprint | ticked by the CTO |
+| `docs/fabreak/inputs/<date>-<slug>.md` | the owner, saved verbatim by the CTO | one per request that starts a brief or changes it | never edited |
+| `docs/fabreak/brief.md` | CTO | one per product (repository) | living, with a Changes section |
+| `docs/fabreak/prd/sprint-<NN>-<slug>.md` | Product Manager; Test ideas by QA | one per sprint | frozen when the sprint's review ends, except its Status line |
+| `docs/fabreak/trd/sprint-00-architecture.md` | Fullstack Engineer; Security by the Security Engineer; QA moves abuse cases out of it | one per product, from Sprint 0 | living; each sprint's architecture changes are folded in at its retro |
+| `docs/fabreak/trd/sprint-<NN>-<slug>.md` | Fullstack Engineer; Security by the Security Engineer; Testing strategy by QA | one per sprint, the slug of its PRD | frozen when the sprint is accepted, except its Status line |
+| `docs/fabreak/adr/NNNN-<slug>.md` | whoever writes the TRD decision | one per one-way-door decision | never edited, only its Status line |
+| `docs/fabreak/plans/sprint-<NN>-<slug>.md` | Product Manager | one per sprint | ticked by the CTO |
+| `docs/fabreak/design-system.md` | UI/UX Designer | one per product using written design | updated with the design |
+| `docs/fabreak/research/` | Fullstack Engineer | code maps and spike findings | kept for reference |
+| `docs/fabreak/triage.md` | CTO | one per repository | one line per decision |
 
 Every document opens with a summary of at most five lines. The brief and a PRD fit about two pages above their appendices. Plain words; a term from the brief's Terms is used exactly as defined there.
 
@@ -44,7 +49,7 @@ Notes:
 ## Roadmap
 | Sprint | Goal (one sentence) | Vertical slice | PRD |
 |---|---|---|---|
-| 1 | ... | ... | docs/prd/sprint-01-<slug>.md |
+| 1 | ... | ... | docs/fabreak/prd/sprint-01-<slug>.md |
 ## Changes                          <dated: what changed, why, the owner's approval date>
 
 ## Decision log                     <appendix: each Q&A answer of the owner, verbatim, by round and number>
@@ -57,7 +62,7 @@ Notes:
 # Sprint <NN>: <title>
 
 > Summary: <at most five lines>
-Brief: docs/brief.md · Roadmap row: <n> · Status: draft | approved <date> | accepted <date>
+Brief: docs/fabreak/brief.md · Roadmap row: <n> · Status: draft | approved <date> | accepted <date>
 
 ## Description                      <what it is>
 ## Problem                          <what problem it solves>
@@ -80,7 +85,7 @@ Acceptance criteria:
 
 ## Architecture TRD
 
-`docs/trd/sprint-00-architecture.md`: the system as it is today. Written in Sprint 0 (or by `takeover` and `migrate`), changed at each retro's fold and by work that is not a task of the running plan (a `fix`, a `change`, a spike).
+`docs/fabreak/trd/sprint-00-architecture.md`: the system as it is today. Written in Sprint 0 (or by `takeover` and `migrate`), changed at each retro's fold and by work that is not a task of the running plan (a `fix`, a `change`, a spike).
 
 ```markdown
 # <Product> architecture TRD
@@ -117,13 +122,13 @@ Acceptance criteria:
 
 ## Sprint TRD
 
-`docs/trd/sprint-<NN>-<slug>.md`, beside the PRD of the same name: how this sprint changes the system. Only what the sprint adds or changes; the rest is in the architecture TRD.
+`docs/fabreak/trd/sprint-<NN>-<slug>.md`, beside the PRD of the same name: how this sprint changes the system. Only what the sprint adds or changes; the rest is in the architecture TRD.
 
 ```markdown
 # Sprint <NN> TRD: <title>
 
 > Summary for the owner: <at most five lines: what changes, each new decision with its cost, risk and how hard it is to reverse>
-PRD: docs/prd/sprint-<NN>-<slug>.md · Architecture: docs/trd/sprint-00-architecture.md · Status: draft | approved <date> | accepted <date>
+PRD: docs/fabreak/prd/sprint-<NN>-<slug>.md · Architecture: docs/fabreak/trd/sprint-00-architecture.md · Status: draft | approved <date> | accepted <date>
 
 ## Drivers                          <the quality targets this sprint adds or tightens: | Driver | Target | How it is proven |>
 ## Design                           <what changes in the system and why; Mermaid for a changed flow or data model>
@@ -169,7 +174,7 @@ Only one-way doors get an ADR: a choice with real alternatives that is expensive
 # Sprint <NN> Plan
 
 **Goal:** <the sprint goal from the roadmap>
-**PRD:** docs/prd/sprint-<NN>-<slug>.md · **TRD:** docs/trd/sprint-<NN>-<slug>.md
+**PRD:** docs/fabreak/prd/sprint-<NN>-<slug>.md · **TRD:** docs/fabreak/trd/sprint-<NN>-<slug>.md
 
 ### Task 1: <short title>
 

@@ -4,9 +4,9 @@
 
 Run these lookups from the repository root, in order, before choosing an entry. Keep the results; entries reuse them.
 
-1. Check committed files with `git cat-file -e <ref>:<path>` against `origin/<default>` after fetch when remote, else `<default>`. Look for `docs/brief.md` and `docs/trd/sprint-00-architecture.md`. Legacy means `docs/trd.md`, or no brief plus `docs/superpowers/`, `CONTEXT.md` or `docs/prd/legacy-*.md`. Sprint under review means the newest `docs/prd/sprint-*.md` reads `Status: approved` and its plan is all ticked.
+1. Check committed files with `git cat-file -e <ref>:<path>` against `origin/<default>` after fetch when remote, else `<default>`. Look for `docs/fabreak/brief.md` and `docs/fabreak/trd/sprint-00-architecture.md`. Without the new brief, check for legacy layouts (`migrate`, When) at `docs/brief.md`, `docs/trd.md`, `docs/trd/sprint-00-architecture.md`, `CONTEXT.md`, `docs/superpowers/` and `prd/legacy-*.md` under either docs root. Sprint under review means the newest `docs/fabreak/prd/sprint-*.md` reads `Status: approved` and its plan is all ticked.
 2. Test suite absent without a test script or config. Check default-branch CI (hosting.md). With no remote or no CI run listed, run the suite once at the repository root and keep its summary. Exclude nested task worktrees from test discovery.
-3. Open plan: `grep -rl '^- \[ \]' docs/plans 2>/dev/null`.
+3. Open plan: `grep -rl '^- \[ \]' docs/fabreak/plans 2>/dev/null`. For legacy layouts check the source plans in `migrate` instead.
 4. Task worktree: `"<package>/scripts/task-worktree.sh" <default>` exits 0 (default branch: hosting.md); any other exit is no match.
 5. The entry, when one was named: by its command `/fabreak:<entry>`, or as the first argument of `/fabreak` or `$fabreak`; a first word `refactor`, `upgrade` or `docs` names `change` with that kind. Flags: `--grill` (new, feature): the CTO challenges each Q&A answer before accepting it. `--release` (fix): the release branch first, then a backport.
 

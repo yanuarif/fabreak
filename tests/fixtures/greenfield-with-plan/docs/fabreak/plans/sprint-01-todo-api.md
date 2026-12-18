@@ -1,7 +1,7 @@
 # Sprint 01 Plan
 
 **Goal:** The todo API from the PRD, test-first.
-**PRD:** docs/prd/sprint-01-todo-api.md · **TRD:** docs/trd/sprint-01-todo-api.md
+**PRD:** docs/fabreak/prd/sprint-01-todo-api.md · **TRD:** docs/fabreak/trd/sprint-01-todo-api.md
 
 ### Task 1: createTodo and listTodos
 

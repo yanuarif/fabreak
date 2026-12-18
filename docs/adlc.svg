@@ -59,8 +59,8 @@
 <g><rect x="440" y="256" width="360" height="68" rx="7" fill="#fff" stroke="#1d2420" stroke-width="1.6"/>
 <text x="450" y="269" class="b" fill="#1d2420">CTO</text>
 <text x="450" y="285" class="t">migrate</text>
-<text x="450" y="300" class="d">a repo from fabreak 0.14 or earlier moved to</text>
-<text x="450" y="314" class="d">brief, PRD, one TRD per sprint, docs/plans/</text>
+<text x="450" y="300" class="d">move older records into docs/fabreak/</text>
+<text x="450" y="314" class="d">keep the brief, PRDs, sprint TRDs and plans together</text>
 </g>
 <g><rect x="840" y="172" width="360" height="68" rx="7" fill="#fff" stroke="#0f766e" stroke-width="1.6"/>
 <text x="850" y="185" class="b" fill="#0f766e">FULLSTACK ENGINEER</text>
@@ -139,7 +139,7 @@
 <path d="M196.0,968 L196.0,976" class="ln" marker-end="url(#a)"/>
 <g><rect x="46" y="978" width="300" height="54" rx="7" fill="#fff" stroke="#2563eb" stroke-width="1.6"/>
 <text x="56" y="991" class="b" fill="#2563eb">PRODUCT MANAGER</text>
-<text x="56" y="1007" class="t">plan: docs/plans/sprint-NN</text>
+<text x="56" y="1007" class="t">docs/fabreak/plans/sprint-NN</text>
 <text x="56" y="1022" class="d">each task with its Covers: ids</text>
 </g>
 <g><rect x="366" y="530" width="400" height="54" rx="7" fill="#fff" stroke="#be185d" stroke-width="1.6" stroke-dasharray="5 4"/>
@@ -245,7 +245,7 @@
 <g><rect x="380" y="1110" width="400" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
 <text x="390" y="1123" class="b" fill="#6b7280">SCRIPT</text>
 <text x="390" y="1139" class="t">$fabreak board · /fabreak:board</text>
-<text x="390" y="1154" class="d">live kanban of docs/plans: steps, worktrees,</text>
+<text x="390" y="1154" class="d">live kanban of docs/fabreak/plans: steps, worktrees,</text>
 <text x="390" y="1168" class="d">PRs and metrics, in a browser or preview pane</text>
 </g>
 <g><rect x="800" y="1110" width="400" height="68" rx="7" fill="#fff" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4"/>
@@ -255,16 +255,16 @@
 <text x="810" y="1168" class="d">each opens its board</text>
 </g>
 <rect x="40" y="1196" width="1160" height="100" rx="10" fill="#ffffff" stroke="#d7ddd9"/>
-<text x="56" y="1218" class="lane">Documents</text>
-<text x="56" y="1244" class="t" style="fill:#be185d">docs/brief.md</text>
+<text x="56" y="1218" class="lane">Documents in docs/fabreak/</text>
+<text x="56" y="1244" class="t" style="fill:#be185d">brief.md</text>
 <text x="56" y="1262" class="d">CTO · one per product, living</text>
-<text x="284" y="1244" class="t" style="fill:#be185d">docs/prd/sprint-NN-*.md</text>
+<text x="284" y="1244" class="t" style="fill:#be185d">prd/sprint-NN-*.md</text>
 <text x="284" y="1262" class="d">Product Manager · one per sprint</text>
-<text x="512" y="1244" class="t" style="fill:#be185d">docs/trd/sprint-NN-*.md</text>
+<text x="512" y="1244" class="t" style="fill:#be185d">trd/sprint-NN-*.md</text>
 <text x="512" y="1262" class="d">Engineer · 00 is the architecture</text>
-<text x="740" y="1244" class="t" style="fill:#6b7280">docs/adr/NNNN-*.md</text>
+<text x="740" y="1244" class="t" style="fill:#6b7280">adr/NNNN-*.md</text>
 <text x="740" y="1262" class="d">reference, never edited</text>
-<text x="968" y="1244" class="t" style="fill:#6b7280">docs/plans/sprint-NN-*.md</text>
+<text x="968" y="1244" class="t" style="fill:#6b7280">plans/sprint-NN-*.md</text>
 <text x="968" y="1262" class="d">the agents' tasks</text>
 <text x="56" y="1284" class="d">The owner reads the first three; ADRs are the reasoning behind the architecture TRD's Decisions table; the plan is shown on the plan board.</text>
 </svg>

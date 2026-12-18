@@ -11,7 +11,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 CLI = HERE.parent / "scripts/handoff.py"
-PLAN = "docs/plans/sprint-01-todo-api.md"
+PLAN = "docs/fabreak/plans/sprint-01-todo-api.md"
 TASK = dict(title="completeTodo", entry="task", plan=PLAN, task=2, base="main",
             spec="Sprint 01 AC2.2", next="dispatch")
 FIX = dict(title="Invoice", entry="fix", brief="Incorrect tax", acceptance=["test tax"],
@@ -106,6 +106,18 @@ class HandoffTests(unittest.TestCase):
         self.assertIn(PLAN, result["hints"]["plans"])
         self.assertFalse(self.store.parent.exists())
 
+    def test_plan_hints_use_only_the_active_layout_on_the_default_branch(self):
+        old = "docs/plans/old.md"
+        (self.repo / old).parent.mkdir()
+        shutil.copy(self.repo / PLAN, self.repo / old)
+        (self.repo / "docs/brief.md").touch()
+        self.git("add", ".")
+        self.git("commit", "-qm", "mixed paths")
+        self.assertEqual(self.call("list")["hints"]["plans"], [PLAN])
+        self.git("mv", "docs/fabreak", "archive")
+        self.git("commit", "-qm", "old layout")
+        self.assertEqual(self.call("list")["hints"]["plans"], [old])
+
     def test_standalone_in_legacy_repo_switches_back(self):
         repo = self.root / "legacy"
         self.fixture("legacy-no-context", repo)
@@ -119,7 +131,7 @@ class HandoffTests(unittest.TestCase):
             self.assertEqual(rec["provider"], provider)
 
     def test_same_number_in_different_plans_and_duplicate_start(self):
-        second = "docs/plans/sprint-02.md"
+        second = "docs/fabreak/plans/sprint-02.md"
         shutil.copy(self.repo / PLAN, self.repo / second)
         self.git("add", ".")
         self.git("commit", "-qm", "another plan")
@@ -241,7 +253,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.save(rec, next="resolve ambiguity", questions=["Which branch?"])
 
     def test_symlinked_plan_cannot_alias_another_task(self):
-        alias = "docs/plans/alias.md"
+        alias = "docs/fabreak/plans/alias.md"
         (self.repo / alias).symlink_to(Path(PLAN).name)
         self.git("add", ".")
         self.git("commit", "-qm", "alias")

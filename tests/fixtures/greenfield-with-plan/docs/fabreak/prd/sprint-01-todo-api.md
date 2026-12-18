@@ -1,7 +1,7 @@
 # Sprint 01: Todo API
 
 > Summary: Create a todo, complete it and list them, in memory, for one user.
-Brief: docs/brief.md · Roadmap row: 1 · Status: approved 2026-10-01
+Brief: docs/fabreak/brief.md · Roadmap row: 1 · Status: approved 2026-10-01
 
 ## Description
 

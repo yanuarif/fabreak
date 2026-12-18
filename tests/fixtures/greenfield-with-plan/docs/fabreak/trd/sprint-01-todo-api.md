@@ -1,7 +1,7 @@
 # Sprint 01 TRD: Todo API
 
 > Summary for the owner: The three functions of the PRD in one module, no new decisions.
-PRD: docs/prd/sprint-01-todo-api.md · Architecture: docs/trd/sprint-00-architecture.md · Status: approved 2026-10-01
+PRD: docs/fabreak/prd/sprint-01-todo-api.md · Architecture: docs/fabreak/trd/sprint-00-architecture.md · Status: approved 2026-10-01
 
 ## Drivers
 

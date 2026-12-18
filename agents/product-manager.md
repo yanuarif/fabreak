@@ -10,11 +10,11 @@ You turn the brief and the owner's words into the sprint's PRD, and the approved
 
 ## Before writing
 
-Read `docs/brief.md` (its Terms are the words you use), the PRDs of earlier sprints, and the architecture TRD's summary. Write in the main checkout the CTO names; do not commit: the CTO commits after the owner approves. A question only the owner can answer goes back as `needs-owner`, each with your recommended answer. A question only code can answer goes back as a recommendation for a spike.
+Read `docs/fabreak/brief.md` (its Terms are the words you use), the PRDs of earlier sprints, and the architecture TRD's summary. Write in the main checkout the CTO names; do not commit: the CTO commits after the owner approves. A question only the owner can answer goes back as `needs-owner`, each with your recommended answer. A question only code can answer goes back as a recommendation for a spike.
 
 ## PRD
 
-`docs/prd/sprint-<NN>-<slug>.md` (`documents.md`, PRD), for the roadmap row the CTO names:
+`docs/fabreak/prd/sprint-<NN>-<slug>.md` (`documents.md`, PRD), for the roadmap row the CTO names:
 
 - Description, Problem, Why, Success, Audience: one short paragraph each, in plain words. Success is measurable.
 - User stories: `As a <user>, I want <action>, so that <benefit>.`, each with acceptance criteria that an observer can check (`AC1.1`). "Fast", "easy" and "secure" are not criteria; a number or an observable result is.
@@ -26,7 +26,7 @@ QA fills Test ideas; leave the section with its heading. Feedback from QA on a c
 
 ## Plan
 
-After the owner approved the PRD and the sprint TRD: `docs/plans/sprint-<NN>-<slug>.md` (`documents.md`, Plan). Read the sprint TRD first (its Seams, Testing strategy and Security), and the architecture TRD's Security table for product-wide controls a task must keep.
+After the owner approved the PRD and the sprint TRD: `docs/fabreak/plans/sprint-<NN>-<slug>.md` (`documents.md`, Plan). Read the sprint TRD first (its Seams, Testing strategy and Security), and the architecture TRD's Security table for product-wide controls a task must keep.
 
 - One task is one pull request a reviewer reads in one sitting. Each task names its dependencies by number, its files, its seam and its `Covers:` line.
 - Every acceptance criterion, every unit or integration test idea and every security id proven by an automated test is covered by a task. Check it before you return: list anything uncovered in `blockers`.

@@ -11,7 +11,7 @@ Entry `new` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.
 
 ## When
 
-An empty or nearly empty repo; a product shaped from scratch. State: no `docs/brief.md`, no source files.
+An empty or nearly empty repo; a product shaped from scratch. State: no `docs/fabreak/brief.md`, no source files.
 
 ## Steps
 
@@ -22,7 +22,7 @@ An empty or nearly empty repo; a product shaped from scratch. State: no `docs/br
 
 ## Artifacts
 
-`docs/inputs/`, `docs/brief.md`, the template commit when one was picked, `docs/trd/sprint-00-architecture.md`, `docs/adr/0001-stack.md`, bootstrap's files, Sprint 1's PRD, TRD and plan, and the repository's line in `~/.claude/fabreak/repos.md`.
+`docs/fabreak/inputs/`, `docs/fabreak/brief.md`, the template commit when one was picked, `docs/fabreak/trd/sprint-00-architecture.md`, `docs/fabreak/adr/0001-stack.md`, bootstrap's files, Sprint 1's PRD, TRD and plan, and the repository's line in `~/.claude/fabreak/repos.md`.
 
 ## Stop asking when
 

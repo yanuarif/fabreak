@@ -2,7 +2,7 @@
 
 When the `fabreak:ui-ux-designer` works, and what the CTO does around it. How the designer works in each tool is in `agents/ui-ux-designer.md`.
 
-The brief's Stack section names the design tool and the design system: `Design: <Claude Design | Figma | Pencil | words> · design system <reference>`. Design files the designer writes in the repository (`design/*.pen`, `docs/design-system.md`) are documents like the PRD: written in the main checkout, uncommitted until the owner approves, then part of that approval's record commit, so engineers find them on the default branch.
+The brief's Stack section names the design tool and the design system: `Design: <Claude Design | Figma | Pencil | words> · design system <reference>`. Design files the designer writes in the repository (`design/*.pen`, `docs/fabreak/design-system.md`) are documents like the PRD: written in the main checkout, uncommitted until the owner approves, then part of that approval's record commit, so engineers find them on the default branch.
 
 ## Tool
 
@@ -33,4 +33,4 @@ loop.md, step 2, for a task with a `Canvas:` line whose diff changes a screen, w
 
 ## Words
 
-With the tool `words`, the designer writes the design system to `docs/design-system.md` and each screen in words in the PRD's What section (layout top to bottom, each control and what it does, each state); a task's `Canvas:` line names `words` and the screens; design review compares the screenshots with those words. The recap says the design is in words only.
+With the tool `words`, the designer writes the design system to `docs/fabreak/design-system.md` and each screen in words in the PRD's What section (layout top to bottom, each control and what it does, each state); a task's `Canvas:` line names `words` and the screens; design review compares the screenshots with those words. The recap says the design is in words only.

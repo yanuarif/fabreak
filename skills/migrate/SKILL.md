@@ -1,6 +1,6 @@
 ---
 name: migrate
-description: "fabreak entry: move a repository laid out for fabreak 0.14 or earlier to the brief, PRD and per-sprint TRD layout."
+description: "fabreak entry: move older fabreak records into docs/fabreak/ and split a single product TRD when needed."
 argument-hint: "[request]"
 disable-model-invocation: true
 ---
@@ -11,42 +11,34 @@ Entry `migrate` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SK
 
 ## When
 
-Either of two layouts:
+Use the committed default branch. A project with `docs/fabreak/brief.md` already uses the new layout. On explicit migration check for unfinished moves and report any remaining files. If everything is current, stop without changes. For older projects choose the first matching source.
 
-- **fabreak 0.10 or earlier**: no brief on the default branch, and `docs/superpowers/`, `CONTEXT.md` or a `docs/prd/legacy-*.md` exists: a repository fabreak 0.10 or earlier worked in, a migration that stopped halfway, or a repository whose `docs/superpowers/` another plugin wrote. Steps 1 to 5, then 7.
-- **One TRD per product, fabreak 0.11 to 0.14**: `docs/trd.md` is committed. Steps 1, 6 and 7.
-
-fabreak reads only the current layout (`documents.md`), so the router sends every request here until this entry is done.
+- **Single TRD** (`docs/trd.md`). Move the other records in step 2 and split the TRD in step 6 in the same commit. Run steps 1, 2, 6 and 7.
+- **Flat layout** (`docs/brief.md` or `docs/trd/sprint-00-architecture.md`). Run steps 1, 2 and 7. A brief without an architecture TRD returns to Sprint 0 after the move. If the brief is missing, complete steps 3 to 5 before step 7.
+- **Early layout** (`CONTEXT.md`, legacy PRDs in `docs/prd/legacy-*.md` or `docs/fabreak/prd/legacy-*.md`, or older fabreak records in `docs/superpowers/`). Run steps 1 to 5 and 7. Check ownership before treating Superpowers files as fabreak records. If unclear, ask in step 1. Leave independent Superpowers projects in place and continue normal routing.
 
 ## Steps
 
-1. **Inventory** — List what will move: every file under `docs/superpowers/` (plans, specs, the triage log, anything else), `CONTEXT.md`, and `docs/adr/`; or `docs/trd.md` with each of its `Sprint <NN> design` sections. Name any task worktree still open (`git worktree list`) and any open plan with its unchecked task count. One question in the question tool: migrate now; after the open tasks merge (board.md runs them first, then this entry again); or, when `docs/superpowers/` was written by another plugin and holds no fabreak plan, leave it as it is and run `takeover`. A migration that stopped halfway resumes at the first step of its layout's list (When) whose Done does not hold. Done when the owner answered.
-2. **Move** — In the main checkout (board.md, Record commits), with `git mv` so history follows each file:
-   - `docs/superpowers/plans/<file>` → `docs/plans/<file>`, names kept. New sprints' plans are named `sprint-<NN>-<slug>.md` and sort after them, so the plan board keeps picking the newest. Under each plan's Goal line add `**PRD:** docs/prd/legacy-<spec file>`, the spec with the same date and slug; one question when none matches.
-   - `docs/superpowers/specs/<file>` → `docs/prd/legacy-<file>`, with one line added under its title: `> Legacy: written before fabreak 0.11; product and technical content in one file.`
-   - `docs/superpowers/triage.md` → `docs/triage.md`; when `docs/triage.md` already exists, the old log's lines go above its own and the old file is removed with `git rm`.
-   - Anything else under `docs/superpowers/<path>` → `docs/<path>`; a name that already exists there stops the step with one question.
-   Then replace every old path in tracked text files (`git grep -l 'docs/superpowers/'`), `CLAUDE.md` included, with its new path, and remove the empty `docs/superpowers/`. One record commit, "Move to the fabreak layout", its body listing each move. Done when `git grep -n 'docs/superpowers/'` prints nothing and the commit exists.
-3. **Retroactive TRD** — When neither `docs/trd/sprint-00-architecture.md` nor `docs/trd.md` is committed: dispatch `fabreak:fullstack-engineer` in the main checkout to draft the architecture TRD, `docs/trd/sprint-00-architecture.md`, from the code, the legacy specs and `docs/adr/` (`agents/fullstack-engineer.md`, TRD and Other work): The actual design as the code is today, the Decisions table with one row per accepted ADR (a superseded ADR goes to History), and a list of fragile parts. Then `fabreak:security-engineer` adds the system-level threat model. Done when both are `done`.
-4. **Retroactive brief** — When `docs/brief.md` is not committed: `sprint.md`, Brief, steps 1 to 3 only (the approval and commit are step 5 here), with the legacy specs, the plans and `CONTEXT.md` as context, asking the owner only what they cannot tell. `CONTEXT.md`'s glossary becomes the brief's Terms, word for word. The roadmap lists each finished plan as a done sprint (its legacy spec as the PRD), the open plan as the running sprint, and what the owner wants next. Done when the draft exists.
-5. **Approval** — One interview round on the brief's summary and roadmap and the architecture TRD's summary and fragile parts. Then one record commit with the brief, the architecture TRD, its ADRs and `git rm CONTEXT.md` together, so the router sees the migration either done or not started. Done when the owner approved and the commit exists.
-6. **Split the TRD** — When `docs/trd.md` is committed. A move, not a rewrite: the CTO does it in the main checkout (board.md, Record commits), and every section keeps its text.
-   - `git mv docs/trd.md docs/trd/sprint-00-architecture.md`, its title `# <Product> architecture TRD`. Relative links in every moved text gain one `../` (`adr/` becomes `../adr/`, `prd/` becomes `../prd/`), since the files now sit in `docs/trd/`.
-   - Each `## Sprint <NN> design` section, the open one and those under History, moves out to `docs/trd/sprint-<NN>-<slug>.md` with the slug of that sprint's PRD, under the Sprint TRD template (`documents.md`, Sprint TRD): the title `# Sprint <NN> TRD: <the PRD's title>`, the summary `Split from docs/trd.md on <date>.`, the Status line with the PRD's Status, the section's text under Design, and the template's other headings left empty. A sprint with no PRD to name it stops the step with one question.
+1. **Inventory** — List the source and destination of each fabreak file, including any already moved. Check `docs/plans/` or the early layout's `docs/superpowers/plans/` for unchecked tasks. List open worktrees (`git worktree list`), checkpoints (`handoff.md`, Checkpoints, `list`) and any single TRD's sprint sections. Ask the owner whether to migrate now or after open tasks merge. Finish active assignments at their original paths before moving their plans because checkpoint identities are immutable. For a deferred move use the original paths until the tasks merge, then return here. Resume interrupted moves at the first unfinished step. Done when the owner has confirmed the inventory and timing.
+2. **Move** — In the main checkout (`board.md`, Record commits), create the destination directories. Use `git mv` for each confirmed file. Ask before resolving any collision. Keep unrelated files in place.
+   - Move fabreak's `docs/brief.md`, `docs/design-system.md`, `docs/triage.md` and its files in `docs/inputs/`, `docs/prd/`, `docs/trd/`, `docs/adr/`, `docs/plans/` and `docs/research/` to the same paths beneath `docs/fabreak/`. Keep filenames, task marks and metrics.
+   - For early fabreak plans move `docs/superpowers/plans/<file>` to `docs/fabreak/plans/<file>`. Under the Goal line add `**PRD:** docs/fabreak/prd/legacy-<spec file>` using the spec with the same date and slug. Ask if no unique match exists.
+   - Move the matching `docs/superpowers/specs/<file>` and other confirmed fabreak specs to `docs/fabreak/prd/legacy-<file>`. Add `> Legacy: written before fabreak 0.11 with product and technical content in one file.` under the title.
+   - Move other confirmed early records from `docs/superpowers/<path>` to `docs/fabreak/<path>`. When combining triage logs, put older entries first.
+   - Update references to moved files in tracked text, including plan headers, roadmap rows, PRD and TRD links, ADRs and project instructions. Recalculate relative links from their new locations. Preserve verbatim inputs, quoted owner text and decisions. Check each old path with `git grep -nF` and verify the new links resolve.
+   Make one record commit listing the moves, including step 6 for a single TRD. Skip an empty commit. Done when all inventoried files are accounted for and their references resolve.
+3. **Retroactive TRD** — When neither `docs/fabreak/trd/sprint-00-architecture.md` nor `docs/trd.md` is committed: dispatch `fabreak:fullstack-engineer` in the main checkout to draft the architecture TRD, `docs/fabreak/trd/sprint-00-architecture.md`, from the code, the legacy specs and `docs/fabreak/adr/` (`agents/fullstack-engineer.md`, TRD and Other work): The actual design as the code is today, the Decisions table with one row per accepted ADR (a superseded ADR goes to History), and a list of fragile parts. Then `fabreak:security-engineer` adds the system-level threat model. Done when both are `done`.
+4. **Retroactive brief** — When `docs/fabreak/brief.md` is not committed: `sprint.md`, Brief, steps 1 to 3 only (the approval and commit are step 5 here), with the legacy specs, the plans and `CONTEXT.md` as context, asking the owner only what they cannot tell. `CONTEXT.md`'s glossary becomes the brief's Terms, word for word. The roadmap lists each finished plan as a done sprint (its legacy spec as the PRD), the open plan as the running sprint, and what the owner wants next. Done when the draft exists.
+5. **Approval** — One interview round on the brief's summary and roadmap and the architecture TRD's summary and fragile parts. Then one record commit with the brief, the architecture TRD, its ADRs and removal of the imported `CONTEXT.md` if present. Done when the owner approved and the commit exists.
+6. **Split the TRD** — Complete this step before committing step 2. Preserve each section's text.
+   - Run `git mv docs/trd.md docs/fabreak/trd/sprint-00-architecture.md` and set the title to `# <Product> architecture TRD`. Recalculate links to moved records (e.g. `adr/` becomes `../adr/`) and to any files outside `docs/fabreak/`.
+   - Each `## Sprint <NN> design` section, the open one and those under History, moves out to `docs/fabreak/trd/sprint-<NN>-<slug>.md` with the slug of that sprint's PRD, under the Sprint TRD template (`documents.md`, Sprint TRD): the title `# Sprint <NN> TRD: <the PRD's title>`, the summary `Split from the product TRD on <date>.`, the Status line with the PRD's Status, the section's text under Design, and the template's other headings left empty. A sprint with no PRD to name it stops the step with one question.
    - The Testing strategy table moves to the open sprint's TRD, or to the newest sprint's when none is open. Rows the table marks as an earlier sprint's go to that sprint's TRD; test idea ids restart in each PRD, so an unmarked row stays with the open or newest sprint.
    - The architecture TRD gets the Sprint TRDs table, one row per sprint TRD: the date of the sprint's retro commit for an accepted one, `not yet` for the open one. Its History keeps only superseded decisions. Security ids keep their names.
-   - Each plan's `**TRD:**` line becomes the path of its sprint TRD, nothing after it. Any other `docs/trd.md` in tracked text files outside `docs/inputs/` and `docs/prd/` (`git grep -l 'docs/trd\.md' -- . ':!docs/inputs' ':!docs/prd'`, `CLAUDE.md` and the ADRs included: a path is not the decision) points at the architecture TRD. The owner's inputs and the PRDs stay as written.
-   One record commit, "Split the TRD per sprint", its body listing each file; one line to the owner naming the files. Done when `git grep -n 'docs/trd\.md' -- . ':!docs/inputs' ':!docs/prd'` prints nothing and the commit exists.
-7. **Board** — The plan board now reads `docs/plans`: run the `board` command when one is running; its step 2 stops a board from fabreak 0.10 or earlier, whose `api` is older. Done when the board shows the plans, or when no board was running.
-
-## Artifacts
-
-The move commit, `docs/brief.md`, `docs/trd/sprint-00-architecture.md`, the sprint TRDs a split wrote, `docs/prd/legacy-*.md`, `docs/plans/`, `docs/triage.md`.
-
-## Stop asking when
-
-The owner answered the timing question, and for a fabreak 0.10 layout approved the brief and the architecture TRD; in a split, a sprint with no PRD to name it was answered.
+   - Point each plan's `**TRD:**` at its sprint TRD and remove the old section suffix. Point other links to `docs/trd.md` at the architecture TRD. Apply step 2's preservation rules.
+   Done when the split is included in the move commit and each sprint's plan links to its own TRD.
+7. **Board** — If a board was running, reopen it with the current `board` command. Verify that it lists the plans under `docs/fabreak/plans/` and shows the same outstanding tasks. Done when the board matches or no board was running.
 
 ## Done when
 
-`docs/superpowers/`, `CONTEXT.md` and `docs/trd.md` are gone, `git grep -n 'docs/superpowers/'` and `git grep -n 'docs/trd\.md' -- . ':!docs/inputs' ':!docs/prd'` print nothing, and `docs/brief.md` and `docs/trd/sprint-00-architecture.md` are committed. An open legacy plan keeps running: its tasks have no `Covers:` lines, so the spec check reads the legacy PRD its plan names (loop.md, step 2).
+The approved records are committed under `docs/fabreak/`. The brief, PRDs, TRDs and plans link to the correct files. Unrelated documentation remains in place. Resume normal routing. For a legacy task without `Covers:`, check the whole PRD its plan names (`loop.md`, step 2).

@@ -17,7 +17,7 @@ CTO, run `list` before starting work. Match a task by exact plan path and number
 **Before sending the worker**, use `start PROVIDER` with the assignment. This example selects Task 2.
 
 ```json
-{"entry":"task","title":"completeTodo","base":"main","plan":"docs/plans/sprint-01-todo-api.md","task":2,"spec":"<original commit and relevant clauses>","next":"Dispatch engineer"}
+{"entry":"task","title":"completeTodo","base":"main","plan":"docs/fabreak/plans/sprint-01-todo-api.md","task":2,"spec":"<original commit and relevant clauses>","next":"Dispatch engineer"}
 ```
 
 Use the canonical repository-relative tracked plan path and local base branch. For `fix` or `change`, replace plan and task with `brief` (string) and `acceptance` (list of checks). Include `flags` such as `["--release"]` or `["docs"]`, correct base and original spec references. Keep enough detail for independent verification. These assignment fields are immutable. Include intended branch, stage and worktree if known in `notes`, and Started and tier in `metrics` (string) at start.

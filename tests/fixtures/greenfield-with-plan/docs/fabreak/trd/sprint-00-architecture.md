@@ -4,7 +4,7 @@
 
 ## Context and scope
 
-The brief: docs/brief.md.
+The brief: docs/fabreak/brief.md.
 
 ## Goals and non-goals
 

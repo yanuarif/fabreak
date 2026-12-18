@@ -15,7 +15,7 @@ The owner asks what needs doing, or a scheduled task runs it (`bootstrap` step 4
 
 ## The triage log
 
-`docs/triage.md`, one line per decided item, edited by the CTO only:
+`docs/fabreak/triage.md`, one line per decided item, edited by the CTO only:
 
 ```
 - 2026-10-21 · issue #12 · Totals off by one cent · fix · started

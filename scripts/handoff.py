@@ -130,7 +130,11 @@ def hints(common):
         base = "refs/heads/main" if "main" in branches else next(worktrees()).get("HEAD")
     plans = []
     if base and base.strip("0"):
-        files = git("ls-tree", "-rz", "--name-only", "--full-tree", base, "--", "docs/plans")
+        markers = git("ls-tree", "-z", "--name-only", "--full-tree", base, "--",
+                      "docs/fabreak", "docs/brief.md").split("\0")
+        legacy = "docs/fabreak" not in markers and "docs/brief.md" in markers
+        folder = "docs/plans" if legacy else "docs/fabreak/plans"
+        files = git("ls-tree", "-rz", "--name-only", "--full-tree", base, "--", folder)
         plans = [p for p in files.split("\0") if p.endswith(".md")]
     linked = common / "worktrees"
     require(not linked.is_symlink(), "Redirected Git worktrees")

@@ -34,7 +34,7 @@ Template: none. Profile: none. Node.js, no framework; this fixture has no ADR.
 
 | Sprint | Goal (one sentence) | Vertical slice | PRD |
 |---|---|---|---|
-| 1 | The todo API from the PRD, test-first. | create, complete and list in memory | docs/prd/sprint-01-todo-api.md |
+| 1 | The todo API from the PRD, test-first. | create, complete and list in memory | docs/fabreak/prd/sprint-01-todo-api.md |
 
 ## Changes
 

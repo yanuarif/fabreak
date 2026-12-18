@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan board: a read-only, live kanban view of docs/plans/*.md.
+"""Plan board: a read-only, live kanban view of docs/fabreak/plans/*.md.
 
 Usage: plan-board.py [--root DIR] [--port N] [--verbose] [--watch-pid PID]
        plan-board.py --portfolio [--repos FILE] [--port N] [--verbose] [--watch-pid PID]
@@ -31,7 +31,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from urllib.request import urlopen
 
-PLAN_DIR = Path("docs") / "plans"
+PLAN_DIR = Path("docs/fabreak/plans")
 PROGRESS_FILE = "fabreak-steps.md"
 TASK_RE = re.compile(r"^### Task (\d+): (.+?)\s*$")
 STEP_RE = re.compile(r"^- \[([ xX/-])\] (.*)$")
@@ -45,7 +45,7 @@ HEX_TAIL_RE = re.compile(r"-[0-9a-f]{6}$")
 NUMBER_RE = re.compile(r"^(?:task-?)?0*(\d+)(?:-|$)", re.IGNORECASE)
 METRICS_RE = re.compile(r"^Metrics:\s*(.*)$")
 DURATION_RE = re.compile(r"^(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?$")
-API = 6
+API = 7
 GIT_TIMEOUT = 5
 GH_TIMEOUT = 15
 PING_EVERY = 15
@@ -310,9 +310,10 @@ def progress_text(path):
 def plan_texts(path):
     """{basename: text} of every readable plan in one checkout, uncommitted edits included."""
     texts = {}
-    for name in list_plans(path):
+    folder = plan_folder(path)
+    for name in list_plans_in(folder):
         try:
-            texts[name] = (Path(path) / PLAN_DIR / name).read_text(encoding="utf-8")
+            texts[name] = (folder / name).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             pass
     return texts
@@ -341,8 +342,15 @@ def pick_plan(candidates):
     return ordered[0][0]
 
 
-def list_plans(root):
+def plan_folder(root):
+    """Keep pre-migration projects visible without mixing two sets of plans."""
     folder = Path(root) / PLAN_DIR
+    if not folder.parent.exists() and (Path(root) / "docs/brief.md").is_file():
+        return Path(root) / "docs/plans"
+    return folder
+
+
+def list_plans_in(folder):
     if not folder.is_dir():
         return []
     return sorted(p.name for p in folder.iterdir() if p.is_file() and p.suffix == ".md")
@@ -350,9 +358,9 @@ def list_plans(root):
 
 def plan_signature(root):
     """Changes whenever a plan file is added, removed or edited."""
-    folder = Path(root) / PLAN_DIR
+    folder = plan_folder(root)
     sig = []
-    for name in list_plans(root):
+    for name in list_plans_in(folder):
         try:
             sig.append((name, zlib.crc32((folder / name).read_bytes())))
         except OSError:
@@ -365,12 +373,13 @@ def load_board(root, name=None, data=None):
     root = Path(root).resolve()
     git = (data or {}).get("git")
     prs = (data or {}).get("prs")
-    names = list_plans(root)
+    folder = plan_folder(root)
+    names = list_plans_in(folder)
     parsed = {}
     errors = {}
     for n in names:
         try:
-            parsed[n] = parse_plan((root / PLAN_DIR / n).read_text(encoding="utf-8"))
+            parsed[n] = parse_plan((folder / n).read_text(encoding="utf-8"))
         except UnicodeDecodeError:
             errors[n] = "not UTF-8"
     candidates = [(n, any(is_open(s) for t in p["tasks"] for s in t["steps"]))
@@ -688,7 +697,7 @@ PAGE = r"""<!doctype html>
     if (d.work !== null && d.work !== undefined) chip("work " + fmt(d.work), d.running ? "running" : "", "first step to merge" + live);
     return row;
   }
-  const EMPTY = "no plan found under docs/plans";
+  const EMPTY = "no plan found under docs/fabreak/plans";
   const NESTED = /^\/r\/[0-9a-f]{8}\/$/.test(location.pathname);
   const params = new URLSearchParams(location.search);
   const state = {
@@ -1571,13 +1580,14 @@ def healthz(port):
     """The root a server on this port reports, or None when nothing answers."""
     try:
         with urlopen(f"http://127.0.0.1:{port}/healthz", timeout=1) as r:
-            return json.loads(r.read()).get("root")
+            info = json.loads(r.read())
+            return info.get("root") if info.get("api") == API else None
     except Exception:
         return None
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Serve a live, read-only board of docs/plans, "
+    ap = argparse.ArgumentParser(description="Serve a live, read-only board of docs/fabreak/plans, "
                                              "or with --portfolio one page across the repositories in a repos file.")
     ap.add_argument("--root", default=".", help="repository root (default: current directory)")
     ap.add_argument("--port", type=int, help="port on 127.0.0.1 (default: derived from the root path; "
