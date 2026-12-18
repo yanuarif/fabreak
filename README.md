@@ -149,11 +149,11 @@ The current session acts as the **CTO**. You talk to the CTO, which asks for dec
 | Role | Responsibility |
 |---|---|
 | [CTO](agents/cto.md) | Writes the brief, recommends a stack, coordinates the team, checks approvals and records progress. |
-| [Product Manager](agents/product-manager.md) | Writes user stories, acceptance criteria, sprint plans, changelogs and documentation. |
-| [UI/UX Designer](agents/ui-ux-designer.md) | Designs flows and screens, maintains the design system and reviews screenshots for fidelity and accessibility. |
-| [Fullstack Engineer](agents/fullstack-engineer.md) | Designs the architecture, records decisions and builds each task test first in its own Git worktree. |
-| [Security Engineer](agents/security-engineer.md) | Models threats, reviews changes and audits dependencies. |
-| [QA Engineer](agents/qa-engineer.md) | Plans test coverage, builds end-to-end tests and presents evidence at sprint review. |
+| [Product Manager](skills/fabreak/roles/product-manager.md) | Writes user stories, acceptance criteria, sprint plans, changelogs and documentation. |
+| [UI/UX Designer](skills/fabreak/roles/ui-ux-designer.md) | Designs flows and screens, maintains the design system and reviews screenshots for fidelity and accessibility. |
+| [Fullstack Engineer](skills/fabreak/roles/fullstack-engineer.md) | Designs the architecture, records decisions and builds each task test first in its own Git worktree. |
+| [Security Engineer](skills/fabreak/roles/security-engineer.md) | Models threats, reviews changes and audits dependencies. |
+| [QA Engineer](skills/fabreak/roles/qa-engineer.md) | Plans test coverage, builds end-to-end tests and presents evidence at sprint review. |
 
 <details>
 <summary>View the full Agentic Development Lifecycle (ADLC)</summary>
@@ -163,6 +163,21 @@ The router starts a new product, takes over an existing project or selects stand
 ![Fabreak workflow from repository routing through sprint review and release](docs/adlc.svg)
 
 </details>
+
+### How specialists get their instructions
+
+Each new specialist starts with a self-contained assignment. Codex uses `fork_turns="none"` even for the same model. The CTO keeps the active worker for follow-ups and sends the relevant decisions, constraints and permissions when starting a fresh worker.
+
+Both clients use the [instruction loader](scripts/instructions.py). It selects sections by provider, role, job and UI work. Writers get checkpoint rules automatically. Reviewers stay independent. The [job table](agents/cto.md#specialist-instructions) lists the supported combinations. To inspect an assignment from this checkout, run:
+
+```bash
+python3 scripts/instructions.py --provider claude --role fullstack-engineer --job implement --ui
+python3 scripts/instructions.py --provider codex --role security-engineer --job security-review
+```
+
+For a plan task the CTO builds a [context pack](skills/fabreak/board.md#dispatch) at one verified commit. It includes the task verbatim, dependencies and source lines matching its coverage IDs. The CTO checks definitions and reads the original documents for gaps. The pack stays out of Git and checkpoints. Reviewers still inspect the required diff, and the CTO still verifies eligibility, scope and merge gates.
+
+Agents prefer completion notifications, wait longer after unchanged polls and keep verbose logs out of the chat. They inspect failures and preserve required evidence.
 
 ## What it enforces
 
@@ -286,7 +301,8 @@ After a release, fabreak updates `stacks/<stack>.md` in that directory with reus
 
 | Files | Responsibility |
 |---|---|
-| [agents/](agents/) | CTO and specialist roles shared by both clients |
+| [agents/](agents/) | Shared CTO and Claude Code specialist entry points |
+| [roles/](skills/fabreak/roles/) | Specialist instructions for both clients |
 | [skills/fabreak/SKILL.md](skills/fabreak/SKILL.md) · [skills/](skills/) | Claude Code startup and shared command definitions |
 | [codex/fabreak/SKILL.md](codex/fabreak/SKILL.md) | Codex commands and [runtime bindings](codex/fabreak/runtime.md) |
 | [install-codex.py](scripts/install-codex.py) · [codex-local.py](scripts/codex-local.py) | Skill installer, Codex data directory and board launcher |
