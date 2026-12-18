@@ -336,3 +336,9 @@ On 2026-12-18 a script installed the Codex package in a disposable home with spa
 | legacy-no-context | Takeover, before dispatching the code map. |
 
 A separate copy of greenfield-with-plan recreated the flat layout with an unrelated guide and Superpowers plan. A simulated move with `git mv` and updated links preserved the owner's input and both unrelated files byte for byte. The board and handoff discovery found the same sprint plan before and after the move, with tasks 2 and 3 open. The project document links resolved.
+
+## Specialist dispatch and task context
+
+On 2026-12-18 a local script validated the Claude Code job combinations from the checkout and the Codex combinations from a disposable installation with spaces in its path. It rendered implementation, security review and QA e2e instructions for each client. All five fixture copies stayed clean.
+
+In the greenfield fixture, the script selected Task 2 from a pinned commit. The checkout and installed context helpers produced identical JSON. Task 1 appeared as a completed dependency, all four coverage IDs matched and Task 3 stayed out of the task text. The run stopped before dispatch or writer transfer. These checks exercised local scripts only. No live model sessions, remote host actions or token billing were simulated.

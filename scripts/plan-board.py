@@ -111,14 +111,14 @@ def parse_metrics(text):
     return metrics
 
 
-def parse_plan(text):
+def parse_plan(text, *, include_source=False):
     """Title, goal and tasks of one plan. Fenced code blocks hold no steps or headings."""
     title = ""
     goal = ""
     tasks = []
     current = None
     in_fence = False
-    for line in text.splitlines():
+    for index, line in enumerate(text.splitlines()):
         fence = line.startswith("```")
         if fence:
             in_fence = not in_fence
@@ -126,6 +126,8 @@ def parse_plan(text):
             if current is not None:
                 current["lines"].append(line)
             continue
+        if include_source and current is not None and HEADING_RE.match(line):
+            current["end"] = index
         if not title and line.startswith("# "):
             title = line[2:].strip()
             continue
@@ -138,6 +140,8 @@ def parse_plan(text):
         if m:
             current = {"number": int(m.group(1)), "title": m.group(2), "steps": [], "depends": None, "metrics": None,
                        "lines": []}
+            if include_source:
+                current.update(line=index + 1, end=None)
             tasks.append(current)
             continue
         if HEADING_RE.match(line):

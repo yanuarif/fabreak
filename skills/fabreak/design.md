@@ -1,6 +1,6 @@
 # Design
 
-When the `fabreak:ui-ux-designer` works, and what the CTO does around it. How the designer works in each tool is in `agents/ui-ux-designer.md`.
+When the `fabreak:ui-ux-designer` works, and what the CTO does around it. How the designer works in each tool is in `skills/fabreak/roles/ui-ux-designer.md`.
 
 The brief's Stack section names the design tool and the design system: `Design: <Claude Design | Figma | Pencil | words> · design system <reference>`. Design files the designer writes in the repository (`design/*.pen`, `docs/fabreak/design-system.md`) are documents like the PRD: written in the main checkout, uncommitted until the owner approves, then part of that approval's record commit, so engineers find them on the default branch.
 
@@ -16,20 +16,20 @@ The brief's Stack section names the design tool and the design system: `Design: 
 
 ## Design system
 
-After Tool, in Sprint 0 beside the architecture TRD (`sprint.md`, Sprint 0), or before the first sprint screens of a product that just got its tool. Dispatch the designer for the design system (`agents/ui-ux-designer.md`, Design system) with the brief, the stack's UI library, and in a repository that already has screens where its styles and components live. The owner approves it in that sprint's approval round (Sprint 0's approval, or the PRD approval); the CTO writes its reference into the brief's `Design:` line, an approved brief change, and record-commits it with the design files. Done when the designer's result is `done`.
+After Tool, in Sprint 0 beside the architecture TRD (`sprint.md`, Sprint 0), or before the first sprint screens of a product that just got its tool. Dispatch the designer for the design system (`skills/fabreak/roles/ui-ux-designer.md`, Design system) with the brief, the stack's UI library, and in a repository that already has screens where its styles and components live. The owner approves it in that sprint's approval round (Sprint 0's approval, or the PRD approval); the CTO writes its reference into the brief's `Design:` line, an approved brief change, and record-commits it with the design files. Done when the designer's result is `done`.
 
 ## Sprint screens
 
 During the PRD draft (`sprint.md`, Planning, step 1), when the sprint adds or changes a screen. With no screen, say so in one line and continue. With no `Design:` line yet, Tool and Design system run first.
 
-1. **Draft** — After the Product Manager's user stories, dispatch the designer for the sprint's flows and screens (`agents/ui-ux-designer.md`, Sprint screens) with the PRD draft's path, the design tool and the design system reference. Done when its result carries the references and one line per artboard, and the PRD's What section has the flows and the Screens.
+1. **Draft** — After the Product Manager's user stories, dispatch the designer for the sprint's flows and screens (`skills/fabreak/roles/ui-ux-designer.md`, Sprint screens) with the PRD draft's path, the design tool and the design system reference. Done when its result carries the references and one line per artboard, and the PRD's What section has the flows and the Screens.
 2. **Approval** — The screens are approved in the PRD's approval round (`sprint.md`, Planning, step 3): the reference, one line per artboard, and "approve, or what changes". A change request goes back to the same designer agent (`SendMessage`) with the owner's words verbatim; it updates the same design. After approval the CTO adds the approval date under Screens; the record commit carries the PRD and any design file. Done when the owner approved.
 
 A spike's UI question dispatches the designer with the spike's question and the prototype's variations instead of a PRD: one artboard per variation, in the brief's tool, or in Claude Design when the brief has no `Design:` line yet. The spike runs its own interview round, and the owner's pick goes to its ADR.
 
 ## Design review
 
-loop.md, step 2, for a task with a `Canvas:` line whose diff changes a screen, when the brief has a `Design:` line (a plan from before fabreak 0.12 keeps the spec check's comparison with the canvas instead). Dispatch the designer for design review (`agents/ui-ux-designer.md`, Design review) with the task, its `Canvas:` line, the engineer's worktree and its screenshot folder. `load-bearing` findings go back to the engineer with the other reviews' findings; `cosmetic` ones go in the PR description. Done when the designer reported.
+loop.md, step 2, for a task with a `Canvas:` line whose diff changes a screen, when the brief has a `Design:` line (a plan from before fabreak 0.12 keeps the spec check's comparison with the canvas instead). Dispatch the designer for design review (`skills/fabreak/roles/ui-ux-designer.md`, Design review) with the task, its `Canvas:` line, the engineer's worktree and its screenshot folder. `load-bearing` findings go back to the engineer with the other reviews' findings; `cosmetic` ones go in the PR description. Done when the designer reported.
 
 ## Words
 

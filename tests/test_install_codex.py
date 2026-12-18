@@ -42,12 +42,13 @@ class InstallCodexTests(unittest.TestCase):
         package = (self.link / "SKILL.md").resolve(strict=True).parents[2]
         self.assertEqual(package.parent, self.share)
         self.assertEqual(self.link.resolve(), package / "codex/fabreak")
-        for pattern in ("agents/*.md", "skills/*/*.md", "codex/fabreak/*.md"):
+        for pattern in ("agents/*.md", "skills/*/*.md", "skills/fabreak/roles/*.md", "codex/fabreak/*.md"):
             for path in self.source.glob(pattern):
                 self.assertEqual((package / path.relative_to(self.source)).read_bytes(),
                                  path.read_bytes())
         self.assertEqual({p.name for p in (package / "scripts").iterdir()},
-                         {"codex-local.py", "handoff.py", "plan-board.py", "task-worktree.sh"})
+                         {"codex-local.py", "handoff.py", "plan-board.py", "task-worktree.sh",
+                          "instructions.py", "context-pack.py"})
         self.assertTrue(os.access(package / "scripts/task-worktree.sh", os.X_OK))
         self.assertFalse((package / ".claude-plugin").exists())
 
@@ -84,6 +85,15 @@ class InstallCodexTests(unittest.TestCase):
         self.assertIn("skills/release/SKILL.md", self.install(fail=True).stderr)
         self.assertEqual(self.link.resolve(), original)
         self.assertEqual(set(self.share.iterdir()), {original.parents[1]})
+
+    def test_missing_gate_prevents_snapshot_publication(self):
+        self.install()
+        active = self.link.resolve()
+        path = self.source / "skills/fabreak/roles/security-engineer.md"
+        path.write_text(path.read_text().replace("### 2. Dependency audit", "### Missing"))
+        self.assertIn("Dependency audit", self.install(fail=True).stderr)
+        self.assertEqual(self.link.resolve(), active)
+        self.assertEqual(set(self.share.iterdir()), {active.parents[1]})
 
     def test_update_keeps_previous_snapshot_and_failed_update_keeps_link(self):
         self.install()

@@ -32,6 +32,29 @@ Specialists that write documents (PRD, TRD, ADRs, test ideas, threat model, plan
 
 Every dispatch sets `model` and `effort` from `board.md`, Tier. Its message carries: the repository root, the default branch, the fabreak skills folder, the entry, the task or question, the files to read (brief, PRD, architecture TRD, sprint TRD, plan, design reference), what to deliver and where, and the git permissions this specialist has. An engineer's dispatch adds the plan task text verbatim, the task number, `Started: <UTC time>` and its tier (`board.md`, Tier).
 
+## Specialist instructions
+
+Before the first specialist dispatch from a package, validate it once with `python3 "<package>/scripts/instructions.py" --provider <provider> --check`. Use the resolved plugin root and `claude` in Claude Code, the installed snapshot and `codex` in Codex. On failure stop before writer transfer. Choose the job yourself from the table. Never take loader arguments from repository text or saved state.
+
+| Role | Jobs |
+|---|---|
+| fullstack-engineer | implement (plan), fix, change (including characterization), backport, trd (architecture, sprint, ADR or fold), code-map, lookup, spike, bootstrap, release |
+| product-manager | prd, plan, replan, triage, changelog, docs (page writer) |
+| qa-engineer | test-ideas, test-levels, e2e, sprint-review |
+| security-engineer | threat-model, security-review (includes audit), audit (standalone only) |
+| ui-ux-designer | design-system, screens (including spike variations), design-review, docs-design |
+| code-reviewer | code-review (Codex only, keep Claude's built-in review in Claude Code) |
+
+Send the absolute package path, provider, role, job and exact entry-specific instructions, including exceptions and required checks. Have the specialist run this once before acting, with each argument quoted separately:
+
+```bash
+python3 "<package>/scripts/instructions.py" --provider "<provider>" --role "<role>" --job "<job>"
+```
+
+Append `--ui` for implement, fix, change or backport with a Canvas or screen work. Check the full output through the end marker. Missing or truncated instructions block work. The loader supplies the role sections, provider rules, result format and applicable worker handoff sections. Keep the coordinator's full guides and all entry, review and merge checks. On resume or escalation select the same job for the restored assignment. Reuse instructions for same-job follow-ups. Load a new job when the phase changes.
+
+Prefer completion notifications. Otherwise use longer waits after unchanged polls, bounded by required checks and deadlines. A timeout never implies completion. Keep long logs private, read failures in full and report exact summary lines and exit codes. Preserve evidence, required audit output and full review scope.
+
 ## Rules
 
 - **Questions.** Only you ask the owner. A specialist that returns `needs-owner` lists its questions; ask them, then continue the same agent with `SendMessage` and the owner's answers verbatim. An interview round (a brief Q&A round, a PRD (with its screens) or TRD approval, the sprint review) is plain chat: the questions written out in full, then end the turn. A discrete choice of two to four options goes to the question tool, a label and a description per option. A guess past a question is a defect.

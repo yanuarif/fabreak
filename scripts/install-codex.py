@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -15,17 +16,21 @@ MARKER = ".fabreak-codex-install"
 def resources():
     yield SKILL / "SKILL.md"
     yield SKILL / "runtime.md"
+    yield SKILL / "specialist.md"
     for role in ("cto", "fullstack-engineer", "product-manager", "qa-engineer",
                  "security-engineer", "ui-ux-designer"):
         yield Path("agents") / (role + ".md")
+        if role != "cto":
+            yield Path("skills/fabreak/roles") / (role + ".md")
     # A sparse checkout must fail before publishing an incomplete skill.
     for entry in ("board", "bootstrap", "change", "fabreak", "feature", "fix",
                   "migrate", "new", "release", "resume", "spike", "takeover", "triage"):
         yield Path("skills") / entry / "SKILL.md"
     for guide in ("board", "design", "documents", "handoff", "hosting", "loop",
-                  "routing", "sprint"):
+                  "routing", "sprint", "specialist"):
         yield Path("skills/fabreak") / (guide + ".md")
-    for script in ("codex-local.py", "handoff.py", "plan-board.py", "task-worktree.sh"):
+    for script in ("codex-local.py", "handoff.py", "plan-board.py", "task-worktree.sh",
+                   "instructions.py", "context-pack.py"):
         yield Path("scripts") / script
 
 
@@ -51,6 +56,8 @@ def install():
         for relative in resources():
             (package / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / relative, package / relative)
+        subprocess.run([sys.executable, "-I", package / "scripts/instructions.py",
+                        "--provider", "codex", "--check"], check=True)
         (package / MARKER).touch()
         if previous is None:
             LINK.symlink_to(package / SKILL)
@@ -76,5 +83,5 @@ if __name__ == "__main__":
         sys.exit("Usage: python3 scripts/install-codex.py")
     try:
         install()
-    except OSError as error:
+    except (OSError, subprocess.CalledProcessError) as error:
         sys.exit(f"Cannot install fabreak: {error}")

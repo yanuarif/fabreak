@@ -1,6 +1,6 @@
 # Contributing
 
-Shared roles live under `agents/`, the shared router in `skills/fabreak/routing.md`, entries under `skills/`, and the Codex adapter in `codex/fabreak/`. Keep client-specific setup in the adapter. Include new runtime resources in `scripts/install-codex.py`. Keep the protocol in `skills/fabreak/handoff.md` and Git storage in `scripts/handoff.py`. Changes are small and reviewable.
+Claude role entry points and the shared CTO live under `agents/`, specialist instructions under `skills/fabreak/roles/`, the shared router in `skills/fabreak/routing.md`, entries under `skills/`, and the Codex adapter in `codex/fabreak/`. Keep client-specific setup in the adapter. Include new runtime resources in `scripts/install-codex.py`. Keep the protocol in `skills/fabreak/handoff.md` and Git storage in `scripts/handoff.py`. Changes are small and reviewable.
 
 ## Before a pull request
 
@@ -27,10 +27,10 @@ Shared roles live under `agents/`, the shared router in `skills/fabreak/routing.
 
 - English only, in every file.
 - Examples use fictional generic projects: "a todo API", "a legacy invoicing app". No real project, client, organization or person names, no home paths, no private links.
-- One source of truth per rule: how a role works lives in its `agents/<role>.md`; when and in what order lives in the entry or in `skills/fabreak/*.md`. An entry points at an agent's section instead of repeating it.
+- One source of truth per rule: how a role works lives in its `skills/fabreak/roles/<role>.md`; when and in what order lives in the entry or in `skills/fabreak/*.md`. An entry points at an agent's section instead of repeating it.
 - fabreak depends on no other skill plugin. Claude Code's built-in skills (`code-review`, `security-review`, `update-config`) are the only skills it invokes.
 - Write for a reader on the team: plain words, positive phrasing, and every step ends on a completion criterion ("Done when ...").
-- An agent file stays readable in one sitting and ends with its result format.
+- Each specialist guide ends with its Result format. Register each new section and its dependencies in `scripts/instructions.py`. Keep the job table in `agents/cto.md` in sync and test both providers.
 
 ## The forbidden-word guard
 
