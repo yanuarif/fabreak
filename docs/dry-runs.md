@@ -342,3 +342,18 @@ A separate copy of greenfield-with-plan recreated the flat layout with an unrela
 On 2026-12-18 a local script validated the Claude Code job combinations from the checkout and the Codex combinations from a disposable installation with spaces in its path. It rendered implementation, security review and QA e2e instructions for each client. All five fixture copies stayed clean.
 
 In the greenfield fixture, the script selected Task 2 from a pinned commit. The checkout and installed context helpers produced identical JSON. Task 1 appeared as a completed dependency, all four coverage IDs matched and Task 3 stayed out of the task text. The run stopped before dispatch or writer transfer. These checks exercised local scripts only. No live model sessions, remote host actions or token billing were simulated.
+
+## Handoff trim, 0.20.0
+
+Live runs of 0.19.0 on a disposable copy of greenfield-with-plan with a private remote, on 2026-12-20. These were real client sessions with real pull requests.
+
+| Run | Result |
+|---|---|
+| Sprint in Claude Code (two tasks, sprint review, retro) | Three PRs merged in about 26 minutes. 30 checkpoint writes. One engineer save was rejected with `Invalid patch` and no field name, and the engineer stopped before pushing. |
+| Claude Code to Codex, engineer stopped mid-task | The record said step 1 at the base commit. The branch held all five steps in one commit. Codex trusted Git, made no second commit, opened the PR, merged it and finished the record. |
+| Codex to Claude Code, fix stopped at a local commit | Record, Git and host agreed. One claim, PR, one full review pass, merge and finish. 15 checkpoint writes. The engineer's first save used phase `verify`, was rejected and the engineer stopped. The owner's stop condition sat in the immutable `acceptance` list and clashed with the entry's own completion rule. |
+
+Change: the CTO is the only writer and saves at dispatch, each worker return, each completed review pass, merge confirmation and done. Workers keep step marks and `Note:` lines in the progress file, for every writer job on both clients. `handoff.py` names the rejected field and the accepted values on stderr. A session's stop conditions go in `limits`, which a claim clears. Recovery hints leave out finished plans and branches whose merge would change nothing.
+
+Checked with `python3 -m pytest -q tests` (120 passed) and `scripts/instructions.py --check` for both providers. **No live run of 0.20.0 yet.** Untested: a worker cut off mid-step with uncommitted edits, a cutoff between opening a PR and merging it, and a fix round.
+

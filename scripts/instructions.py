@@ -10,7 +10,7 @@ GUIDES = ROOT / "skills/fabreak"
 ENGINEER = "fullstack-engineer"
 DESIGNER = "ui-ux-designer"
 WORKTREE = "1. Worktree and branch"
-PROGRESS = "2. Progress file (plan tasks)"
+PROGRESS = "2. Progress file"
 VERIFY = "5. Verify"
 PR = "6. Pull request"
 FOLLOW_UP = "7. Later messages from the CTO"
@@ -105,12 +105,8 @@ def compose(provider, role, job, ui=False):
             add(adapter, "Code review")
     if job != "code-review":
         add_role(role, "")
-        if job in WRITERS:
-            add(GUIDES / "handoff.md", "", "Checkpoints", "Transfer", "Worker")
         if job in {"docs", "e2e"}:
-            add_role(ENGINEER, WORKTREE)
-        if job == "e2e":
-            add_role(ENGINEER, PROGRESS)
+            add_role(ENGINEER, WORKTREE, PROGRESS)
         add_role(role, *JOBS[role][job])
         if ui:
             add_role(ENGINEER, "UI")

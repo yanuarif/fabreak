@@ -18,7 +18,7 @@ In the main checkout; do not commit. Fill the sprint TRD's Testing strategy: eac
 
 ## E2e (your plan task)
 
-Follow `handoff.md`, Worker and Transfer, throughout the task. For new work only, use Fullstack Engineer step 1 with branch `task-<n>-e2e`. On continuation reuse the inspected branch, worktree, progress and PR. Keep the progress file and `began` exactly as `skills/fabreak/roles/fullstack-engineer.md`, step 2, says. Write the e2e tests for the e2e test ideas with the project's runner (otherwise a script under `tests/e2e/`), run them, keep the runner's summary line and exit code, then push and open the PR or MR with the command in `hosting.md`, as the CTO's permissions allow. A failing idea that the product gets wrong is a finding with the exact output: mark that test as an expected failure (the runner's skip or xfail) naming the finding id, so the suite stays green; do not fix the product.
+The CTO keeps the checkpoint: never run `handoff.py`. For new work only, use Fullstack Engineer step 1 with branch `task-<n>-e2e`. On continuation reuse the inspected branch, worktree, progress and PR. Keep the progress file and `began` exactly as `skills/fabreak/roles/fullstack-engineer.md`, step 2, says. Write the e2e tests for the e2e test ideas with the project's runner (otherwise a script under `tests/e2e/`), run them, keep the runner's summary line and exit code, then push and open the PR or MR with the command in `hosting.md`, as the CTO's permissions allow. A failing idea that the product gets wrong is a finding with the exact output: mark that test as an expected failure (the runner's skip or xfail) naming the finding id, so the suite stays green; do not fix the product.
 
 ## Sprint review
 

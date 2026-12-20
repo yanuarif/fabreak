@@ -1,6 +1,6 @@
 # Codex specialist
 
-These bindings take precedence over shared client instructions. Use the resolved package for plugin paths, AGENTS.md for project instructions, and the current Codex grants only. Follow scoped rules and checks from a previous client too. Use the data directory from `python3 "<package>/scripts/codex-local.py" home` for stack profiles and templates. Never require Claude, its settings or its tools. For security use the manual checklist and dependency audit. For design use the approved integration after verifying access by reading, or the approved written design. If blocked, report to the CTO and follow the checkpoint rules when holding a record.
+These bindings take precedence over shared client instructions. Use the resolved package for plugin paths, AGENTS.md for project instructions, and the current Codex grants only. Follow scoped rules and checks from a previous client too. Use the data directory from `python3 "<package>/scripts/codex-local.py" home` for stack profiles and templates. Never require Claude, its settings or its tools. For security use the manual checklist and dependency audit. For design use the approved integration after verifying access by reading, or the approved written design. If blocked, note it in the progress file and report to the CTO.
 
 ## Isolation
 

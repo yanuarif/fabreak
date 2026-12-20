@@ -2,7 +2,7 @@
 
 One task, from the engineer's dispatch to its tick in the plan. The CTO runs this loop; the Fullstack Engineer and the Security Engineer do their parts in it. Several tasks run the loop at once, up to three (board.md, Dispatch).
 
-For plan tasks, fixes and changes use `handoff.md` throughout for the writer transfer, checks, questions, PR transitions, review counts and merge confirmation. Its Resume and Recording rules override fresh dispatch, limited re-review, cleanup and automatic follow-ups on takeover.
+For plan tasks, fixes and changes use `handoff.md` throughout: the CTO saves at dispatch, each worker return, each completed review pass, merge confirmation and done. Its Resume and Recording rules override fresh dispatch, limited re-review, cleanup and automatic follow-ups on takeover.
 
 For other entries such as bootstrap and release, run the requested review and merge steps without creating a checkpoint or ticking a plan task. Return to the calling entry after merge.
 

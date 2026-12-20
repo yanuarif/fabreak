@@ -113,11 +113,11 @@ To switch back, stop the current workers and repeat the same steps in the other 
 | Local checkpoint and progress file | Current step, next action, open questions, test summary, PR reference, findings, review counts and timing |
 | Hosting service | Current PR or MR status, head commit, review threads, CI results and merge confirmation |
 
-The worker and coordinator save checkpoints as work progresses, starting at dispatch. They live under `fabreak/handoffs/` in the clone's shared Git directory. The worktree holds the actual edits. **Keep the worktree intact** until the task is complete. Checkpoints exclude chat history, credentials and permission grants.
+The coordinator alone saves the checkpoint: at dispatch, at each worker return, after each review pass and at merge. Workers keep step marks and notes for the coordinator in the worktree's progress file, so work cut off between two saves is recovered from Git and that file. Checkpoints live under `fabreak/handoffs/` in the clone's shared Git directory. The worktree holds the actual edits. **Keep the worktree intact** until the task is complete. Checkpoints exclude chat history, credentials and permission grants. A limit you set for one session, such as stopping at a local commit, is shown to the next client but does not bind it.
 
 Both resume commands and `$fabreak task` stop after the selected item and report newly available work. When you resume, you handle branch and worktree cleanup after completion. A normal sprint in either client continues dispatching eligible tasks.
 
-**Verification status** — Both directions passed local simulations. Codex CLI also resumed a prepared Claude checkpoint in a live trial. See the [test log](docs/dry-runs.md#live-takeover) for the status of the return to Claude Code.
+**Verification status** — On 0.19.0 both directions ran live to a merged pull request. 0.20.0 moved every save to the coordinator. That change has unit tests only so far. See the [test log](docs/dry-runs.md#handoff-trim-0200).
 
 ## Entries
 

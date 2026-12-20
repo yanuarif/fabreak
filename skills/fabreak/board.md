@@ -43,7 +43,7 @@ The new dispatch adds to the message: `Tier: <new model id> (going up from <old 
 
 ## Dispatch
 
-For every plan task, fix and change follow `handoff.md`, Dispatch, before the Agent call and on every transfer. Existing records wait for explicit resume. For continuation send the reconciled worktree path without fresh isolation. For a single-item command select only that item.
+For every plan task, fix and change follow `handoff.md`, Dispatch, before the Agent call and Transfer on every return. Existing records wait for explicit resume. For continuation send the reconciled worktree path without fresh isolation. For a single-item command select only that item.
 
 Follow `agents/cto.md`, Specialist instructions. For a plan task, build its context once at the verified default-branch commit from the repository root. Pass the actual tracked paths, repeating `--source` for the referenced PRD, sprint and architecture TRDs and applicable ADRs.
 
