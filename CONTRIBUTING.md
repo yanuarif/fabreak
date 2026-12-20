@@ -28,7 +28,7 @@ Claude role entry points and the shared CTO live under `agents/`, specialist ins
 - English only, in every file.
 - Examples use fictional generic projects: "a todo API", "a legacy invoicing app". No real project, client, organization or person names, no home paths, no private links.
 - One source of truth per rule: how a role works lives in its `skills/fabreak/roles/<role>.md`; when and in what order lives in the entry or in `skills/fabreak/*.md`. An entry points at an agent's section instead of repeating it.
-- fabreak depends on no other skill plugin. Claude Code's built-in skills (`code-review`, `security-review`, `update-config`) are the only skills it invokes.
+- fabreak depends on no other skill plugin. Claude Code's built-in skills (`code-review`, `security-review`) are the only skills it invokes.
 - Write for a reader on the team: plain words, positive phrasing, and every step ends on a completion criterion ("Done when ...").
 - Each specialist guide ends with its Result format. Register each new section and its dependencies in `scripts/instructions.py`. Keep the job table in `agents/cto.md` in sync and test both providers.
 

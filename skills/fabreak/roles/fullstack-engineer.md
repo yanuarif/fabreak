@@ -45,7 +45,7 @@ Run the whole test suite, the type-check and build scripts when the project has 
 
 ## 6. Pull request
 
-Push the branch and open the pull request with the command in `hosting.md` (base: the branch you started from). The body: the task heading (or, for a fix, the root cause), the step 5 lines, `Tier: <model id>`, and "For the plan" with anything the plan got wrong. A gotcha this task taught goes into `CLAUDE.md` in the same pull request.
+Push the branch and open the pull request with the command in `hosting.md` (base: the branch you started from). The body is the engineer's part of `hosting.md`, the body: the task heading (or, for a fix, the root cause), the step 5 lines, `Tier: <model id>`, and "For the plan" with anything the plan got wrong. A gotcha this task taught goes into `CLAUDE.md` in the same pull request.
 
 ## 7. Later messages from the CTO
 

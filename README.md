@@ -89,7 +89,7 @@ Suppose Claude Code reaches a usage limit while writing a test for Task 2. You c
 
 1. **Stop the previous session and its workers.** Leave the task's branch, worktree and local changes in place. Two sessions can still edit the same files.
 2. **Open the same clone in the receiving client.** Start in the main checkout or any linked worktree. A second clone of the same remote has separate checkpoints.
-3. **Run `$fabreak resume` in Codex or `/fabreak:resume` in Claude Code.** If several items are open, choose one from the list. You can also append the work ID shown by fabreak to either command.
+3. **Run `$fabreak resume` in Codex or `/fabreak:resume` in Claude Code.** If several items are open, choose one from the list. You can also append the work ID shown by fabreak to either command. In Claude Code you type `/fabreak:resume` yourself: another session, a scheduled run or the model cannot start it for you.
 4. **Check the proposed next step.** fabreak compares the checkpoint with Git, the plan and any existing PR or MR. It reports the branch, unfinished step and local edits, then continues when the checks pass. It brings back pending questions and asks for any missing permissions.
 
 For example, a handoff might look like this.
@@ -186,7 +186,7 @@ Agents prefer completion notifications, wait longer after unchanged polls and ke
 - **Evidence.** Agents report the test runner's summary line and exit code. A change to a screen also needs screenshots for design review.
 - **Independent review.** The CTO checks the diff against the task and its requirements. Claude Code uses its built-in code review. Codex dispatches a separate reviewer. Security review and dependency audits apply to code changes. Documentation-only changes receive code review and a requirements check.
 - **Fixes.** Important code findings, critical or high security findings, missing requirements and blocking design issues go back to the engineer. After two unsuccessful fix rounds, the CTO asks you how to proceed.
-- **Merge.** The CTO needs your permission, passing CI or qualifying local evidence, a current review of the exact commit and no unresolved human objections. A resumed task gets fresh independent reviews before merge. In Claude Code, granting merge permission adds the host command to `.claude/settings.local.json` where supported.
+- **Merge.** The CTO needs your permission, passing CI or qualifying local evidence, a current review of the exact commit and no unresolved human objections. A resumed task gets fresh independent reviews before merge. fabreak never edits your permission settings. If your client asks before each merge command, answer there, or add the allow rule yourself.
 - **Recording.** After the host confirms the merge, the CTO checks off the task and records its metrics. It publishes plan updates to the default branch, using a short PR when branch protection requires one. Without a remote, record commits stay local.
 
 The [task and escalation rules](skills/fabreak/board.md#tier) select a model for each assignment. Both clients use the CTO's model for judgment calls. Claude Code uses Sonnet for routine work, Haiku for lookups and at least Opus for technical requirements, threat models and design systems.

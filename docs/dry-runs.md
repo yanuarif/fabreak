@@ -367,5 +367,7 @@ Live run of 0.20.0 on the same repository, on 2026-12-20, one sprint of two task
 
 Found in this run and fixed after it: recovery hints still listed the local default branch, a squash-merged branch whose files changed again later, and empty leftover branches. They now come back empty on that repository. The guide now says the record stays in `dispatch` until the first worker returns.
 
-Open: the fix round in the last leg took about 17 minutes for a one-line change and one test, not yet explained. `loop.md` asks for cosmetic findings in the PR description while the Claude Code review skill withholds them. One CTO added the merge allow rule and the other declined to. Untested: parallel tasks, merge conflicts, two clients contending, the designer path, and sprint review after a resumed sprint.
+Changed after this run as 0.20.1, guides only and not yet run live: the CTO no longer edits the client's permission settings when merge is granted. The PR or MR body is defined once in `hosting.md`, and review findings graded `nit` or `pre_existing` stay out of it. The Security Engineer reads the diff with the worktree path in every command and uses the built-in skill only when the session's checkout is that worktree. A sprint with no `e2e` or `exploratory` idea takes its review evidence from the suite line without a QA dispatch. A resumed task whose build is finished and green is pushed and opened by the CTO without a new engineer. The README says who can start `/fabreak:resume`.
+
+Open: the fix round in the last leg took about 17 minutes for a one-line change and one test, not yet explained. Untested: parallel tasks, merge conflicts, two clients contending, the designer path, and sprint review after a resumed sprint.
 

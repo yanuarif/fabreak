@@ -53,7 +53,7 @@ During Build, when something blocks the sprint and changes its PRD while plan ta
 
 ## Review
 
-1. **Evidence** — Dispatch `fabreak:qa-engineer` with `isolation: "worktree"`: it runs the e2e suite and an exploratory session against the default branch and reports each test idea passed or failed with its evidence, committed on `sprint-<NN>-evidence` in a PR or MR (`skills/fabreak/roles/qa-engineer.md`, Sprint review). The CTO merges that PR at gate (a) alone, as a record (board.md, Record commits, step 4). Done when every e2e and exploratory test idea has a result and the evidence is merged.
+1. **Evidence** — A sprint whose TRD Testing strategy has no `e2e` and no `exploratory` idea needs no dispatch, branch or PR: the CTO runs the suite on the default branch and its summary line and exit code are the evidence. Otherwise dispatch `fabreak:qa-engineer` with `isolation: "worktree"`: it runs the e2e suite and an exploratory session against the default branch and reports each test idea passed or failed with its evidence, committed on `sprint-<NN>-evidence` in a PR or MR (`skills/fabreak/roles/qa-engineer.md`, Sprint review). The CTO merges that PR at gate (a) alone, as a record (board.md, Record commits, step 4). Done when every e2e and exploratory test idea has a result and the evidence is merged, or the suite line stands in for them.
 2. **Demo** — The CTO shows the owner, as one interview round: per user story, what was built, the evidence (e2e lines, screenshots, a preview URL when one exists), and the test ideas that failed. The owner accepts or rejects each story. A rejected story becomes a `fix` or goes back to the roadmap. Done when the owner answered for every story.
 
 ## Retro
