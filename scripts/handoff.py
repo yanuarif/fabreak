@@ -18,11 +18,14 @@ import tempfile
 ASSIGNMENT = dict(entry="", title="", base="", flags=[], plan=None, task=None, brief=None,
                   acceptance=[], spec=None, previous=None)
 PROGRESS = dict(role="cto", phase="dispatch", step=0, next="", questions=[], findings=[],
-                notes=[], review="pending", reviews=0, load_bearing=0, fix_rounds=0,
+                notes=[], limits=[], review="pending", reviews=0, load_bearing=0, fix_rounds=0,
                 check=None, pr=None, metrics=None, merge=None)
 BINDING = dict(worktree=None, branch=None, git_dir=None, head=None)
 SYSTEM = {"id", "schema", "rev", "token", "provider", "updated"}
+PHASES = ("dispatch", "build", "review", "fix", "merge", "record", "done")
 RECORDING = {"record", "done"}
+UNBOUND = ("role", "next", "questions", "notes", "limits", "metrics")
+CLOSING = ("phase", "next", "questions", "notes", "metrics")
 LIMIT = 65536
 
 
@@ -56,9 +59,14 @@ def branch_name(value):
     git("check-ref-format", "refs/heads/" + value)
 
 
+def names(keys):
+    return ", ".join(sorted(map(str, keys)))
+
+
 def validate(r, name):
-    require(r.keys() == SYSTEM | ASSIGNMENT.keys() | PROGRESS.keys() | BINDING.keys(),
-            "Unknown or incomplete checkpoint")
+    fields = SYSTEM | ASSIGNMENT.keys() | PROGRESS.keys() | BINDING.keys()
+    require(r.keys() == fields, "Unknown or incomplete checkpoint: unknown "
+            f"{names(r.keys() - fields) or 'none'}; missing {names(fields - r.keys()) or 'none'}")
     require(type(r["schema"]) is int and r["schema"] == 1, "Unsupported schema")
     require(work_id(r["id"]) == name, "Wrong checkpoint ID")
     work_id(r["token"])
@@ -68,7 +76,7 @@ def validate(r, name):
     datetime.strptime(r["updated"], "%Y-%m-%dT%H:%M:%SZ")
     for key in ("rev", "step", "reviews", "load_bearing", "fix_rounds"):
         require(type(r[key]) is int and r[key] >= (1 if key == "rev" else 0), f"Invalid {key}")
-    for key in ("flags", "acceptance", "questions", "findings", "notes"):
+    for key in ("flags", "acceptance", "questions", "findings", "notes", "limits"):
         require(isinstance(r[key], list) and all(map(text, r[key])), f"Invalid {key}")
     for key in ("spec", "metrics", "merge", "pr"):
         require(r[key] is None or text(r[key]), f"Invalid {key}")
@@ -90,12 +98,13 @@ def validate(r, name):
     if check is not None:
         require(isinstance(check, dict) and check.keys() == {"summary", "exit_code", "head"}
                 and text(check["summary"]) and type(check["exit_code"]) is int
-                and oid(check["head"]), "Invalid check evidence")
+                and oid(check["head"]), "Invalid check: expected an object with summary "
+                "(text), exit_code (integer) and head (the full tested commit SHA)")
     if r["worktree"] is None:
         require(all(r[key] is None for key in BINDING), "Incomplete worktree identity")
-        require(all(r[k] == v for k, v in PROGRESS.items()
-                    if k not in ("role", "next", "questions", "notes", "metrics")),
-                "Bind a worktree before leaving dispatch")
+        require(all(r[k] == v for k, v in PROGRESS.items() if k not in UNBOUND),
+                "Bind branch and worktree before leaving dispatch. Until then save only "
+                + names(UNBOUND))
     else:
         branch_name(r["branch"])
         for key in ("worktree", "git_dir"):
@@ -103,8 +112,8 @@ def validate(r, name):
             require(text(path) and Path(path).is_absolute() and ".." not in Path(path).parts
                     and str(Path(path)) == path, f"Invalid {key}")
         require(oid(r["head"]), "Invalid HEAD")
-    require(r["phase"] in ("dispatch", "build", "review", "fix", "merge", "record", "done"),
-            "Invalid phase")
+    require(r["phase"] in PHASES,
+            f"Invalid phase {r['phase']!r}. Expected one of: {', '.join(PHASES)}")
     require((r["phase"] in RECORDING) == bool(r["merge"]) and
             (not r["merge"] or r["worktree"]), "Recording requires a bound, confirmed merge")
 
@@ -123,7 +132,36 @@ def progress_file(directory):
     return str(path) if path.is_file() else None
 
 
+def probe(*args):
+    result = subprocess.run(["git", "--no-optional-locks", *args], capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def integrated(base, branch):
+    """True when the branch holds nothing the base lacks: no open work to hint at."""
+    ref = "refs/heads/" + branch
+    if branch == re.sub(r"^refs/(heads|remotes/[^/]+)/", "", base):
+        return True  # The local copy of the default branch.
+    own = probe("rev-list", "--count", f"{base}..{ref}")
+    if own is None:
+        return False
+    if own == "0":  # A branch cut from the current base is new work. One left behind is stale.
+        return probe("rev-parse", ref) != probe("rev-parse", base)
+    # A squash merge leaves no ancestry: look for the base commit that already held the branch.
+    since = probe("rev-list", "--first-parent", "-n", "200", f"{ref}..{base}") or ""
+    for commit in [base, *since.splitlines()[1:]]:
+        merged = probe("merge-tree", "--write-tree", commit, ref)  # Fails on conflict or old Git.
+        if merged and merged == probe("rev-parse", commit + "^{tree}"):
+            return True
+    return False
+
+
+def unfinished(text):
+    return bool(re.search(r"^\s*- \[[ /]\]", text, re.M)) or not re.search(r"^\s*- \[.\]", text, re.M)
+
+
 def hints(common):
+    """Open work only: finished plans and branches already in the base are left out."""
     branches = git("for-each-ref", "--format=%(refname:strip=2)", "refs/heads").splitlines()
     base = git("for-each-ref", "--format=%(symref)", "refs/remotes/origin/HEAD")
     if not base:
@@ -135,12 +173,25 @@ def hints(common):
         legacy = "docs/fabreak" not in markers and "docs/brief.md" in markers
         folder = "docs/plans" if legacy else "docs/fabreak/plans"
         files = git("ls-tree", "-rz", "--name-only", "--full-tree", base, "--", folder)
-        plans = [p for p in files.split("\0") if p.endswith(".md")]
+        plans = [p for p in files.split("\0")
+                 if p.endswith(".md") and unfinished(git("show", f"{base}:{p}"))]
+        closed = {b for b in branches if integrated(base, b)}
+        branches = [b for b in branches if b not in closed]
+    else:
+        closed = set()
     linked = common / "worktrees"
     require(not linked.is_symlink(), "Redirected Git worktrees")
-    directories = [common] + [p for p in linked.glob("*") if not p.is_symlink()]
+    directories = [common] + [p for p in linked.glob("*") if not p.is_symlink()
+                              and checked_out(p) not in closed]
     return dict(branches=branches, plans=plans,
                 progress=[p for d in directories if (p := progress_file(d))])
+
+
+def checked_out(directory):
+    head = directory / "HEAD"
+    if head.is_symlink() or not head.is_file():
+        return None
+    return head.read_text().strip().removeprefix("ref: refs/heads/")
 
 
 def inspect(common, r):
@@ -195,6 +246,7 @@ def read(path):
             and not info.st_mode & 0o077, "Expected a private checkpoint file")
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as source:
         record = decode(source.read(LIMIT + 1))
+    record.setdefault("limits", [])  # Records written before 0.20.0 have none.
     validate(record, path.stem)
     return record
 
@@ -248,10 +300,13 @@ def now():
 
 
 def save(common, store, r, patch):
-    require(patch and patch.keys() <= PROGRESS.keys() | {"branch", "worktree"}, "Invalid patch")
+    allowed = PROGRESS.keys() | {"branch", "worktree"}
+    require(patch, "Empty patch. Fields: " + names(allowed))
+    require(patch.keys() <= allowed, f"Unknown patch fields: {names(patch.keys() - allowed)}. "
+            f"Fields: {names(allowed)}. HEAD is read from the bound worktree and test "
+            "evidence goes in check")
     if r["phase"] in RECORDING:
-        require(patch.keys() <= {"phase", "next", "notes", "metrics", "questions"},
-                "Only recording remains")
+        require(patch.keys() <= set(CLOSING), f"Only recording remains: {names(CLOSING)}")
     phase = patch.get("phase", r["phase"])
     require(phase != "done" or r["phase"] == "record", "Record the merge before finishing")
     for key in ("reviews", "load_bearing", "fix_rounds"):
@@ -297,7 +352,8 @@ def execute(common, store, cmd, args):
             require(args[3] == "--merged" and not r["merge"] and r["worktree"],
                     "Expected --merged CONFIRMATION for an unrecorded merge")
             r.update(phase="record", merge=args[4], next="Reconcile completion", role="cto")
-        r.update(provider=args[2], token=secrets.token_hex(16))
+        # The owner's limits bind the session that received them, like its grants.
+        r.update(provider=args[2], token=secrets.token_hex(16), limits=[])
     else:
         require(args[2] == r["token"], "Stale writer")
     require(not live.get("missing") or r["phase"] in RECORDING, "Missing bound worktree")
@@ -340,5 +396,5 @@ if __name__ == "__main__":
     try:
         print(json.dumps(main(*sys.argv[1:])))
     except (ValueError, OSError, RecursionError) as error:
-        print(json.dumps({"error": str(error)}))
+        print(json.dumps({"error": str(error)}), file=sys.stderr)
         sys.exit(1)

@@ -342,3 +342,32 @@ A separate copy of greenfield-with-plan recreated the flat layout with an unrela
 On 2026-12-18 a local script validated the Claude Code job combinations from the checkout and the Codex combinations from a disposable installation with spaces in its path. It rendered implementation, security review and QA e2e instructions for each client. All five fixture copies stayed clean.
 
 In the greenfield fixture, the script selected Task 2 from a pinned commit. The checkout and installed context helpers produced identical JSON. Task 1 appeared as a completed dependency, all four coverage IDs matched and Task 3 stayed out of the task text. The run stopped before dispatch or writer transfer. These checks exercised local scripts only. No live model sessions, remote host actions or token billing were simulated.
+
+## Handoff trim, 0.20.0
+
+Live runs of 0.19.0 on a disposable copy of greenfield-with-plan with a private remote, on 2026-12-20. These were real client sessions with real pull requests.
+
+| Run | Result |
+|---|---|
+| Sprint in Claude Code (two tasks, sprint review, retro) | Three PRs merged in about 26 minutes. 30 checkpoint writes. One engineer save was rejected with `Invalid patch` and no field name, and the engineer stopped before pushing. |
+| Claude Code to Codex, engineer stopped mid-task | The record said step 1 at the base commit. The branch held all five steps in one commit. Codex trusted Git, made no second commit, opened the PR, merged it and finished the record. |
+| Codex to Claude Code, fix stopped at a local commit | Record, Git and host agreed. One claim, PR, one full review pass, merge and finish. 15 checkpoint writes. The engineer's first save used phase `verify`, was rejected and the engineer stopped. The owner's stop condition sat in the immutable `acceptance` list and clashed with the entry's own completion rule. |
+
+Change: the CTO is the only writer and saves at dispatch, each worker return, each completed review pass, merge confirmation and done. Workers keep step marks and `Note:` lines in the progress file, for every writer job on both clients. `handoff.py` names the rejected field and the accepted values on stderr. A session's stop conditions go in `limits`, which a claim clears. Recovery hints leave out finished plans and branches whose merge would change nothing.
+
+Checked with `python3 -m pytest -q tests` (120 passed) and `scripts/instructions.py --check` for both providers.
+
+Live run of 0.20.0 on the same repository, on 2026-12-20, one sprint of two tasks across three sessions:
+
+| Leg | Result |
+|---|---|
+| Claude Code starts the sprint | Task 1 went from dispatch to a merged PR in about 4 minutes with 7 checkpoint writes, all accepted. No specialist ran `handoff.py`. The session was then killed while the Task 2 engineer was building. Left behind: a record at revision 1 in `dispatch`, unbound, a branch with no commits and no worktree. |
+| Codex resumes | Asked the owner to confirm a single writer because other sessions still had the repository open. Restarted Task 2 from the plan, ran one fix round after its own review, opened a draft PR and stopped at the owner's limit "Stop before merge", stored in `limits`. |
+| Claude Code resumes, after an unreviewed commit was pushed to the PR from outside | The commit broke `clearCompleted` for adjacent completed todos while the suite stayed green. The CTO stopped before claiming, reported the commit and the exact defect, and showed the stored limit as information. After the owner's go-ahead: one fix round with a failing test first, a full second review, merge, record commit and finish. 21 tests pass on the default branch and no record remains. |
+
+Found in this run and fixed after it: recovery hints still listed the local default branch, a squash-merged branch whose files changed again later, and empty leftover branches. They now come back empty on that repository. The guide now says the record stays in `dispatch` until the first worker returns.
+
+Changed after this run as 0.20.1, guides only and not yet run live: the CTO no longer edits the client's permission settings when merge is granted. The PR or MR body is defined once in `hosting.md`, and review findings graded `nit` or `pre_existing` stay out of it. The Security Engineer reads the diff with the worktree path in every command and uses the built-in skill only when the session's checkout is that worktree. A sprint with no `e2e` or `exploratory` idea takes its review evidence from the suite line without a QA dispatch. A resumed task whose build is finished and green is pushed and opened by the CTO without a new engineer. The README says who can start `/fabreak:resume`.
+
+Open: the fix round in the last leg took about 17 minutes for a one-line change and one test, not yet explained. Untested: parallel tasks, merge conflicts, two clients contending, the designer path, and sprint review after a resumed sprint.
+

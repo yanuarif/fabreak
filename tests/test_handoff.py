@@ -42,10 +42,12 @@ class HandoffTests(unittest.TestCase):
         result = subprocess.run([sys.executable, CLI, *map(str, args)], cwd=cwd or self.repo,
                                 input=json.dumps(data), text=True, capture_output=True)
         self.assertEqual(result.returncode != 0, fail, result.stderr or result.stdout)
-        reply = json.loads(result.stdout)
         if fail:
+            self.assertEqual(result.stdout, "")
+            reply = json.loads(result.stderr)
             self.assertTrue(reply["error"])
-        return reply
+            return reply
+        return json.loads(result.stdout)
 
     def save(self, rec, fail=False, **patch):
         return self.call("save", rec["id"], rec["rev"], rec["token"], data=patch, fail=fail)
@@ -320,3 +322,87 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.save(claimed, next="Dispatch backport")
         self.assertEqual([item["id"] for item in self.call("list")["items"]], [nxt["id"]])
         self.call(*linked, data=backport, fail=True)
+
+    def test_rejections_name_the_field_and_the_accepted_values(self):
+        rec = self.bind()
+        error = self.save(rec, fail=True, head="0" * 40, next="push")["error"]
+        self.assertIn("head", error)
+        self.assertIn("check", error)
+        error = self.save(rec, fail=True, phase="verify")["error"]
+        self.assertIn("'verify'", error)
+        for phase in ("build", "review", "fix", "merge", "record"):
+            self.assertIn(phase, error)
+        error = self.save(rec, fail=True, check={"summary": "ok"})["error"]
+        for key in ("summary", "exit_code", "head"):
+            self.assertIn(key, error)
+        self.assertEqual(self.call("show", rec["id"])["record"]["rev"], rec["rev"])
+
+    def test_owner_limits_stay_with_the_session_that_received_them(self):
+        rec = self.call("start", "codex", data=dict(FIX, limits=["Stop at a local commit"]))
+        self.assertEqual(rec["acceptance"], FIX["acceptance"])
+        self.assertEqual(self.call("show", rec["id"])["record"]["limits"],
+                         ["Stop at a local commit"])
+        rec = self.save(rec, limits=["Stop before merge"])
+        claimed = self.call("claim", rec["id"], rec["rev"], "claude")
+        self.assertEqual(claimed["limits"], [])
+        self.assertEqual(claimed["acceptance"], FIX["acceptance"])
+        self.save(claimed, fail=True, limits=[1])
+
+    def test_record_from_before_limits_stays_readable(self):
+        rec = self.call("start", "codex", data=FIX)
+        path = self.store / (rec["id"] + ".json")
+        old = dict(rec)
+        del old["limits"]
+        path.write_text(json.dumps(old))
+        self.assertEqual(self.call("show", rec["id"])["record"]["limits"], [])
+        self.assertEqual(self.save(rec, next="continue")["limits"], [])
+
+    def test_hints_leave_out_finished_plans_and_integrated_branches(self):
+        done = "docs/fabreak/plans/sprint-00-done.md"
+        (self.repo / done).write_text("# Done\n\n- [x] **Step 1: Only step**\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "finished plan")
+        self.git("worktree", "add", "-q", "-b", "task-1-merged", self.work)
+        (self.work / "merged.txt").write_text("merged")
+        self.git("add", ".", cwd=self.work)
+        self.git("commit", "-qm", "first", cwd=self.work)
+        (self.work / "merged.txt").write_text("merged twice")
+        self.git("commit", "-qam", "second", cwd=self.work)
+        merged = Path(self.git("rev-parse", "--absolute-git-dir", cwd=self.work)) / "fabreak-steps.md"
+        merged.touch()
+        self.git("merge", "-q", "--squash", "task-1-merged")
+        self.git("commit", "-qm", "squash")
+        other = self.root / "open work"
+        self.git("worktree", "add", "-q", "-b", "task-2-open", other)
+        (other / "open.txt").write_text("open")
+        self.git("add", ".", cwd=other)
+        self.git("commit", "-qm", "open", cwd=other)
+        unfinished = Path(self.git("rev-parse", "--absolute-git-dir", cwd=other)) / "fabreak-steps.md"
+        unfinished.touch()
+        self.git("branch", "task-3-new")
+        hints = self.call("list")["hints"]
+        self.assertEqual(hints["plans"], [PLAN])
+        self.assertEqual(hints["branches"], ["task-2-open", "task-3-new"])
+        self.assertEqual(hints["progress"], [str(unfinished)])
+
+    def test_hints_leave_out_the_default_branch_and_stale_leftovers(self):
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+        self.git("branch", "leftover-behind")
+        self.git("worktree", "add", "-q", "-b", "task-1-squashed", self.work)
+        (self.work / "shared.txt").write_text("one\n")
+        self.git("add", ".", cwd=self.work)
+        self.git("commit", "-qm", "first", cwd=self.work)
+        (self.work / "shared.txt").write_text("one\ntwo\n")
+        self.git("commit", "-qam", "second", cwd=self.work)
+        stale = Path(self.git("rev-parse", "--absolute-git-dir", cwd=self.work)) / "fabreak-steps.md"
+        stale.touch()
+        self.git("merge", "-q", "--squash", "task-1-squashed")
+        self.git("commit", "-qm", "squash")
+        (self.repo / "shared.txt").write_text("one\ntwo\nthree\n")
+        self.git("commit", "-qam", "later change to the same file")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.git("branch", "task-2-new")
+        hints = self.call("list")["hints"]
+        self.assertEqual(hints["branches"], ["task-2-new"])
+        self.assertEqual(hints["progress"], [])

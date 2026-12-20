@@ -41,7 +41,7 @@ After the owner approved the PRD and the sprint TRD: `docs/fabreak/plans/sprint-
 
 ## Docs pages
 
-- **Docs pages** for a docs `change` follow `handoff.md`, Worker and Transfer. Use Fullstack Engineer step 1 with branch `docs-<slug>` for new work only. Reuse the existing worktree, branch and PR on continuation. Run the docs lint, the site build or a preview, then commit, push and open the PR or MR with the command in `hosting.md`, as the CTO's permissions allow.
+- **Docs pages** for a docs `change`: the CTO keeps the checkpoint, so never run `handoff.py`. Keep the progress file as Fullstack Engineer step 2 says. Use Fullstack Engineer step 1 with branch `docs-<slug>` for new work only. Reuse the existing worktree, branch and PR on continuation. Run the docs lint, the site build or a preview, then commit, push and open the PR or MR with the command in `hosting.md`, as the CTO's permissions allow.
 
 ## Result
 

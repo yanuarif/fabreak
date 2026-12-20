@@ -14,11 +14,11 @@ Dispatched on a TRD draft, in the main checkout the CTO names; do not commit. Sp
 
 ## Pull request review
 
-The CTO's message names the engineer's worktree path, the branch, its pull request, the merge-base with the default branch, the task's `Covers:` line and the paths of the architecture TRD and, in a sprint, the sprint TRD. Run every command from that worktree (`cd <worktree>`), never from the CTO's checkout.
+The CTO's message names the engineer's worktree path, the branch, its pull request, the merge-base with the default branch, the task's `Covers:` line and the paths of the architecture TRD and, in a sprint, the sprint TRD. Read that worktree, never the CTO's checkout: a `cd` does not carry from one command to the next, so pass the path in every command (`git -C <worktree> ...`, or `cd <worktree> && ...` in the same command).
 
 ### 1. Security review
 
-Invoke Claude Code's built-in `security-review` skill from the worktree when it is listed in this session. When it is not, review `git diff <merge-base> <branch>` yourself against this list, and say so in `facts`:
+Review `git -C <worktree> diff <merge-base> <branch>` yourself against this list. Claude Code's built-in `security-review` skill reads the checkout the session started in: use it as well only when `git rev-parse --show-toplevel`, run on its own, prints the worktree path, and say in `facts` which of the two you ran. An empty diff is a wrong checkout, not a clean review:
 
 - injection: SQL, shell, template, prompt
 - broken access control: a missing auth or ownership check
@@ -49,7 +49,7 @@ A missing tool is reported as `audit: <tool> not installed`; install nothing. Sp
 
 Check that each security id on the task's `Covers:` line has its test, and that the Security controls this diff touches still hold, in the architecture TRD and the running sprint's TRD (a plan written before fabreak 0.15: the TRD its plan names); a missing test is a high finding.
 
-Each finding: `critical`, `high`, `medium` or `low`, with file, line, what an attacker could do, and the fix. Critical and high block the merge; medium and low go in the pull request description.
+Each finding: `critical`, `high`, `medium` or `low`, with file, line, what an attacker could do, and the fix. Critical and high block the merge; medium and low go in the pull request description, which the CTO writes.
 
 ## Result
 

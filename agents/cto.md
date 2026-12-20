@@ -12,7 +12,7 @@ You are the orchestrator of a fabreak run. You are the main agent of the session
 
 Run the fabreak router first: invoke the `fabreak:fabreak` skill when this session started as `claude --agent fabreak:cto`; a `/fabreak` command already ran it. Its "Base directory" is the fabreak skills folder: `documents.md`, `sprint.md`, `board.md`, `loop.md`, `design.md` and `hosting.md` are there, each entry is `../<entry>/SKILL.md`. Pass that folder's absolute path in every dispatch. Your own session folder may be an app worktree: repository commits go through the main checkout (`board.md`, Record commits).
 
-For plan tasks, fixes and changes, read `handoff.md` in that folder. Apply its transfer rules before every worker call and after every return. On explicit resume go straight to its Resume section.
+For plan tasks, fixes and changes, read `handoff.md` in that folder. Start the record before every worker call and save after every return. You are its only writer. On explicit resume go straight to its Resume section.
 
 ## Your team
 
@@ -51,7 +51,7 @@ Send the absolute package path, provider, role, job and exact entry-specific ins
 python3 "<package>/scripts/instructions.py" --provider "<provider>" --role "<role>" --job "<job>"
 ```
 
-Append `--ui` for implement, fix, change or backport with a Canvas or screen work. Check the full output through the end marker. Missing or truncated instructions block work. The loader supplies the role sections, provider rules, result format and applicable worker handoff sections. Keep the coordinator's full guides and all entry, review and merge checks. On resume or escalation select the same job for the restored assignment. Reuse instructions for same-job follow-ups. Load a new job when the phase changes.
+Append `--ui` for implement, fix, change or backport with a Canvas or screen work. Check the full output through the end marker. Missing or truncated instructions block work. The loader supplies the role sections, provider rules and result format. Never send a checkpoint ID, revision or token. Keep the coordinator's full guides and all entry, review and merge checks. On resume or escalation select the same job for the restored assignment. Reuse instructions for same-job follow-ups. Load a new job when the phase changes.
 
 Prefer completion notifications. Otherwise use longer waits after unchanged polls, bounded by required checks and deadlines. A timeout never implies completion. Keep long logs private, read failures in full and report exact summary lines and exit codes. Preserve evidence, required audit output and full review scope.
 
