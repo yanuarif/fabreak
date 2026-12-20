@@ -355,5 +355,17 @@ Live runs of 0.19.0 on a disposable copy of greenfield-with-plan with a private 
 
 Change: the CTO is the only writer and saves at dispatch, each worker return, each completed review pass, merge confirmation and done. Workers keep step marks and `Note:` lines in the progress file, for every writer job on both clients. `handoff.py` names the rejected field and the accepted values on stderr. A session's stop conditions go in `limits`, which a claim clears. Recovery hints leave out finished plans and branches whose merge would change nothing.
 
-Checked with `python3 -m pytest -q tests` (120 passed) and `scripts/instructions.py --check` for both providers. **No live run of 0.20.0 yet.** Untested: a worker cut off mid-step with uncommitted edits, a cutoff between opening a PR and merging it, and a fix round.
+Checked with `python3 -m pytest -q tests` (120 passed) and `scripts/instructions.py --check` for both providers.
+
+Live run of 0.20.0 on the same repository, on 2026-12-20, one sprint of two tasks across three sessions:
+
+| Leg | Result |
+|---|---|
+| Claude Code starts the sprint | Task 1 went from dispatch to a merged PR in about 4 minutes with 7 checkpoint writes, all accepted. No specialist ran `handoff.py`. The session was then killed while the Task 2 engineer was building. Left behind: a record at revision 1 in `dispatch`, unbound, a branch with no commits and no worktree. |
+| Codex resumes | Asked the owner to confirm a single writer because other sessions still had the repository open. Restarted Task 2 from the plan, ran one fix round after its own review, opened a draft PR and stopped at the owner's limit "Stop before merge", stored in `limits`. |
+| Claude Code resumes, after an unreviewed commit was pushed to the PR from outside | The commit broke `clearCompleted` for adjacent completed todos while the suite stayed green. The CTO stopped before claiming, reported the commit and the exact defect, and showed the stored limit as information. After the owner's go-ahead: one fix round with a failing test first, a full second review, merge, record commit and finish. 21 tests pass on the default branch and no record remains. |
+
+Found in this run and fixed after it: recovery hints still listed the local default branch, a squash-merged branch whose files changed again later, and empty leftover branches. They now come back empty on that repository. The guide now says the record stays in `dispatch` until the first worker returns.
+
+Open: the fix round in the last leg took about 17 minutes for a one-line change and one test, not yet explained. `loop.md` asks for cosmetic findings in the PR description while the Claude Code review skill withholds them. One CTO added the merge allow rule and the other declined to. Untested: parallel tasks, merge conflicts, two clients contending, the designer path, and sprint review after a resumed sprint.
 

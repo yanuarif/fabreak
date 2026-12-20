@@ -138,14 +138,22 @@ def probe(*args):
 
 
 def integrated(base, branch):
-    """True when the branch has its own commits and merging it would change nothing."""
+    """True when the branch holds nothing the base lacks: no open work to hint at."""
     ref = "refs/heads/" + branch
-    if ref == base:
-        return True
-    if probe("rev-list", "--count", f"{base}..{ref}") in (None, "0"):
-        return False  # A new branch has no commits of its own yet.
-    merged = probe("merge-tree", "--write-tree", base, ref)  # Fails on conflict or old Git.
-    return bool(merged) and merged == probe("rev-parse", base + "^{tree}")
+    if branch == re.sub(r"^refs/(heads|remotes/[^/]+)/", "", base):
+        return True  # The local copy of the default branch.
+    own = probe("rev-list", "--count", f"{base}..{ref}")
+    if own is None:
+        return False
+    if own == "0":  # A branch cut from the current base is new work. One left behind is stale.
+        return probe("rev-parse", ref) != probe("rev-parse", base)
+    # A squash merge leaves no ancestry: look for the base commit that already held the branch.
+    since = probe("rev-list", "--first-parent", "-n", "200", f"{ref}..{base}") or ""
+    for commit in [base, *since.splitlines()[1:]]:
+        merged = probe("merge-tree", "--write-tree", commit, ref)  # Fails on conflict or old Git.
+        if merged and merged == probe("rev-parse", commit + "^{tree}"):
+            return True
+    return False
 
 
 def unfinished(text):

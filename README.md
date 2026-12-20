@@ -117,7 +117,7 @@ The coordinator alone saves the checkpoint: at dispatch, at each worker return, 
 
 Both resume commands and `$fabreak task` stop after the selected item and report newly available work. When you resume, you handle branch and worktree cleanup after completion. A normal sprint in either client continues dispatching eligible tasks.
 
-**Verification status** — On 0.19.0 both directions ran live to a merged pull request. 0.20.0 moved every save to the coordinator. That change has unit tests only so far. See the [test log](docs/dry-runs.md#handoff-trim-0200).
+**Verification status** — On 0.19.0 both directions ran live to a merged pull request. 0.20.0 moved every save to the coordinator. One sprint then ran live across three sessions (Claude Code, Codex, Claude Code), through a killed build, a fix round and an unreviewed commit, to merged pull requests. See the [test log](docs/dry-runs.md#handoff-trim-0200).
 
 ## Entries
 
