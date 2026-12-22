@@ -189,3 +189,185 @@ Change, recorded in `docs/superpowers/specs/2026-11-05-portfolio-design.md`: `/f
 Checked in the preview pane against temporary repositories: one with two measured Done tasks, a task in a worktree one commit ahead and a backlog task; one with every task Done; a missing folder; and a relative line. The page read 3 repositories, 1 open plan, 1 card running and 3 load-bearing. todo-api showed 2/4 done, "1 running", "lead 1h" and "2 load-bearing", invoicing-app showed "no open plan · Invoice Totals Plan" at 1/1, the missing folder showed a dashed "not found" row, and the relative line was listed as skipped. Clicking todo-api opened its board at `/r/<key>/` with its four columns, "← Portfolio" and no Stop button. Appending a fourth repository to `repos.md` added a flashing row, and ticking the worktree task's last step moved todo-api to 3/4 with 0 running, both within 3 s. The Stop button ended the server with exit 0 and the page read "Stopped · run /fabreak:portfolio to start it again". At phone width the rows stacked without horizontal scroll. The `repos.md` line from `bootstrap` step 6 ran in bash and zsh, from the main checkout and from a worktree, and wrote one line. A long path rendered with its leading slash moved to the end, fixed before the commit with left-to-right marks.
 
 Fresh reviewers on Standards and Spec found three load-bearing gaps, all fixed before the second commit: this entry was not yet committed; the command's step 1 had no branch for no reply or a reply from another server, the usual first run; and the portfolio started each repository's poller, with its git reads, while holding the lock every request takes, so `/healthz` could stay silent past the command's probe window with many repositories. Pollers now register under the lock and read git outside it, and a folder that disappears drops its poller and its board route. Left as they are: the portfolio page repeats the board page's live-dot and Stop code, a nested board whose repository leaves `repos.md` reads "Stopped" while the portfolio still runs, `bootstrap` step 6 needs git 2.31 or later for `--path-format`, and a `repos.md` read in the middle of a save can show the rows gone for one poll (the event-stream test waits for the settled snapshot). Untested until a live run: `bootstrap` and `new` writing the line in a real session, and a portfolio over many repositories with PRs.
+
+## Changes: agent team
+
+Date: 2026-12-07. The owner's team found fabreak hard to read: steps named skills from two other plugins, and what each did lived in another repository. The owner asked for a team of Claude Code agents, modelled on a studio plugin where one main agent dispatches specialist subagents, and locked four decisions in one round: the studio pattern (no task sessions), superpowers and mattpocock-skills removed, the CTO runs every interview, and QA limited to closing, with a Security Engineer added and code review through Claude Code's built-in `code-review` skill.
+
+Change, recorded in `docs/superpowers/specs/2026-12-07-agent-team-design.md`: six agents in `agents/` (`cto`, `product-manager`, `ui-ux-designer`, `fullstack-engineer`, `security-engineer`, `qa-engineer`), each with its own instructions and a JSON result. The router makes the session the CTO. `board.md` now holds the permission round, the tier, the dispatch of background engineers in their own worktrees (at most three, branch `task-<n>-<slug>`), owner steps as a checklist, and ticking by the CTO, who also writes the `Metrics:` line. `loop.md` is one task from dispatch to tick: build, review (code review, spec check, security), fix round, merge by the CTO, tick. Every entry was rewritten without the removed skills. `scripts/` and `tests/` are unchanged. Version 0.10.0.
+
+No fixture run yet: the agents need a live session. Untested until a live run: background engineers asking for permissions, the worktree and branch the Agent tool creates, `code-review` on a PR number from the main agent, the Designer reaching the canvas tools from a subagent, and resuming a task from an existing branch. The ADLC chart still shows the old skills.
+
+## Changes: brief, PRD, TRD and sprints
+
+Date: 2026-12-07. The owner wanted documents a team of people can read, written by the role that owns each one, and locked the decisions over one conversation: the CTO writes one living brief per product from a Q&A; the Product Manager writes one PRD per sprint; the Fullstack Engineer writes one living TRD whose "The actual design" section is the system design; ADRs stay as the immutable reference behind the TRD's Decisions table; the glossary moves into the brief's Terms; the owner reads only the brief, the PRD and the TRD. A sprint is one PRD from approval to the owner accepting the increment, sized for one review sitting, with a Sprint 0 for a new product's stack and first TRD. QA works in every sprint (test ideas on the PRD, test levels on the TRD, an e2e task, evidence at the review) and the Security Engineer threat-models each TRD draft. No fallback to the old layout: `/fabreak:migrate` moves a repository over.
+
+Change, recorded in `docs/superpowers/specs/2026-12-07-brief-prd-trd-design.md`: `skills/fabreak/documents.md` (templates) and `skills/fabreak/sprint.md` (brief, Sprint 0, planning, build, review, retro) are new; every agent and entry was rewritten around them; the router detects `docs/brief.md` and sends a legacy layout to the new `migrate` entry; plans live in `docs/plans/` and the plan board reads only that folder. The fixture `greenfield-with-plan` now has a brief, a PRD, a TRD and a sprint plan; its old layout became the `legacy-layout` fixture for `migrate`. This repository's own history stays in `docs/superpowers/`. Version 0.11.0.
+
+A fresh reviewer read the diff before the commit and found 15 defects, all fixed: record commits now name their paths, so an open draft in the main checkout never blocks or joins a tick; QA's e2e task is marked `Agent: qa-engineer` and dispatched to QA, with failing ideas kept as expected failures; the router resumes a sprint whose plan is all ticked at its review, a brief without a TRD at Sprint 0, and sends every request in a legacy repository to `migrate`, which commits the brief, the TRD and the removal of `CONTEXT.md` together; the Security Engineer runs before QA, so QA levels the abuse cases; the release question moved after the retro, so the released PRD is already `accepted`; the plan board's API went to 6, so an old board is restarted.
+
+No fixture run yet. Untested until a live run: the brief's Q&A rounds, the stack scorecard in the question tool, a draft stashed around a pull, the `Covers:` spec check, and `migrate` on a repository with an open legacy plan. The ADLC chart still shows the old flow.
+
+## Changes: design tools and design review
+
+Date: 2026-12-07. The owner asked what the UI/UX Designer does after 0.11.0 and locked four changes in one round: a design system per product built in Sprint 0, the designer writing the PRD's flows and screens, a design review of every task with screens, and the designer owning WCAG 2.1 AA with QA testing keyboard and screen reader use at the sprint review. The owner then picked the design tool per product in Sprint 0, from Claude Design, Figma and Pencil.
+
+Change, recorded in `docs/superpowers/specs/2026-12-07-design-tools-design.md`: `agents/ui-ux-designer.md` has one section per tool and per job (design system, sprint screens, design review); `design.md` holds when each runs (the tool question, the design system, sprint screens, design review); `sprint.md` adds the design step to Sprint 0; `loop.md` adds the design review as a fourth check beside the others; the engineer saves one screenshot per artboard into its worktree's private git folder for it; the brief's Stack section carries a `Design:` line. The ADLC chart was redrawn for the 0.11 and 0.12 flow. Version 0.12.0.
+
+A fresh reviewer read the diff before the commit and found 12 defects, all fixed: design files now join the approval's record commit; a takeover, migrate or formerly UI-less product gets the tool and design system before its first screens; a plan from before 0.12 skips design review; screenshots are refreshed after each fix round and taken with Playwright or the simulator; a `words` tool covers a session with no design tool; Claude Design got read and render instructions; a spike's UI variations no longer need a PRD; QA's accessibility evidence comes from a scripted keyboard run and axe-core.
+
+No fixture run yet. Untested until a live run: the Figma and Pencil MCP servers from a background subagent, Figma's `create_new_file` landing in drafts, an engineer capturing screenshots without browser tools, and the designer reading them from another worktree's git folder.
+
+## Changes: model and effort per job
+
+Date: 2026-12-07. The owner asked how a model is chosen for each agent and task and locked four changes in one round: a model table per job for every dispatch, going up to the CTO's model when a cheaper one fails, a floor of Opus for the TRD, the threat model and the design system, and high effort for the TRD, the threat model and a fix's root cause.
+
+Change, recorded in `docs/superpowers/specs/2026-12-07-model-tiers-design.md`: `board.md`, Tier, is now a table of four rows (Floor, Judgment, Mechanical, Lookup) with a model and an effort each, a question to switch the CTO's session before a brief when it runs below Opus, and the Going up rule; `loop.md` points its reviewers and its fix round at it; the plan board shows an escalated tier as `sonnet-5-5→opus-5-5`. Version 0.13.0.
+
+A fresh reviewer read the diff before the commit and found 10 defects, all fixed: going up after a `blocked` no longer uses up a fix round, and a `blocked` from outside the work still goes to the owner; the CTO keeps the new agent's id and the new engineer continues the old one's progress file and PR tier; a dispatch that fits several rows takes the highest, so a retroactive TRD, the TRD fold and a spike's ADR are Floor work; a security review is Mechanical only for a small whole diff; Dispatch now sets `effort`.
+
+No live run yet. Untested until one: the Agent tool's `effort` on a background subagent, and the owner switching the CTO session's model mid-entry.
+
+## Changes: fewer skills
+
+Date: 2026-12-07. The owner reviewed every skill to cut what is not needed. Recorded in `docs/superpowers/specs/2026-12-07-fewer-skills-design.md`: `refactor`, `upgrade` and `docs-only` became the entry `change` with three kinds; `portfolio` became `/fabreak:board --all`; `replan` became the Replan section of `sprint.md`; `closing` and UAT were removed. 17 skills became 12. The router, `board.md`, `loop.md`, triage, the agents, the README and the chart were updated. Version 0.14.0.
+
+A fresh reviewer read the diff before the commit and found 9 defects, all fixed: a first word `refactor`, `upgrade` or `docs` now names `change` with that kind; the router says "new behaviour" for `feature` so "change" means only the entry; a request that changes the running sprint's PRD reaches Replan from any entry and from a task worktree; a bug or a `change` request is no longer swallowed by an open plan; a docs `change` gets the spec check; triage logs a `change` with its kind; the upgrade kind confirms its target list again.
+
+No fixture run yet.
+
+## Changes: one TRD per sprint
+
+Date: 2026-12-13. The owner found the one living TRD per product too long to read and locked four decisions in one round: Sprint 0's TRD becomes the living architecture TRD, folded into at each retro; every sprint gets its own TRD beside its PRD, frozen once accepted; files `docs/trd/sprint-00-architecture.md` and `docs/trd/sprint-<NN>-<slug>.md`; `/fabreak:migrate` splits an old `docs/trd.md`.
+
+Change, recorded in `docs/superpowers/specs/2026-12-13-trd-per-sprint-design.md`: `documents.md` has an Architecture TRD and a Sprint TRD template, with security ids that carry their sprint (`S0.1`, `S3.2`) and the fold's rules; `sprint.md`, every agent, the router, `board.md`, `loop.md`, `design.md` and the entries name the TRD they mean; the router reads the brief and the TRDs from the default branch and sends a committed `docs/trd.md` to `migrate`, whose new step 6 splits it; the fixture `greenfield-with-plan` moved to the new layout and the new fixture `single-trd` keeps the old one. README and chart updated. Version 0.15.0.
+
+A fresh reviewer read the diff before the commit and found 17 defects, all fixed: the architecture TRD joins the PRD approval's commit when QA moves abuse cases out of it, the TRD approval's commit for its Sprint TRDs row, and Sprint 0's commit by name; the template got Seams and Fragile parts; the fold carries Drivers, Seams and the summary and skips a spike's row already present; a sprint TRD's row is added as `not yet` when it is written; work that is not a task of the running plan (fix, change, spike) updates the architecture TRD; the router's lookups read the default branch, so a task worktree cut before a migration is not sent back to it; the split fixes relative links, places Testing strategy rows, writes the template's headings, leaves the owner's inputs and the PRDs as written, and replaces a plan's whole TRD value; a pre-0.15 plan keeps the TRD it names in the engineer's and Security Engineer's checks; a replan re-runs security and test levels; the owner hears which architecture sections the fold changed.
+
+Dry run of the router's state read by the same reviewer, each fixture as a fresh git repo: `greenfield-with-plan` with "add due dates to todos" finds a brief, an architecture TRD, no `docs/trd.md`, a green suite (`pass 1 / fail 0`) and an open plan, and the Open plan row wins; `single-trd` with `/fabreak:migrate` finds `docs/trd.md`, so Legacy layout wins and migrate runs steps 1, 6 and 7, asking the timing question first since two tasks are open. Step 6 on paper produces the architecture TRD, `docs/trd/sprint-01-todo-api.md` with T1 to T3, and the plan's TRD line rewritten. Found, not changed here: with an open plan, a new-behaviour request matches Open plan before `feature`, so it never reaches the roadmap; this predates 0.15.
+
+Untested until a live run: the fold on a real sprint, and `migrate` splitting a long `docs/trd.md` with ADR links.
+
+## Changes: new behaviour while a sprint runs
+
+Date: 2026-12-13. The 0.15.0 dry run found that with an open plan a new-behaviour request with no entry named matched the Open plan row before `feature`, so it was never recorded, though `sprint.md` says scope locks at PRD approval and a non-blocking new idea goes to the brief's roadmap through `feature` step 1. The same held for a sprint under review, and `feature` named while a plan was open contradicted its own When line.
+
+Change: the router's Replan row now matches only a request that blocks the running sprint and changes its PRD. A new row after the `change` row, "Open plan or sprint under review, the request is new behaviour", runs `feature` step 1 only, then the Open plan or Sprint under review row, so the running sprint keeps its scope. `feature` says when only step 1 runs: the new row goes after the running sprint's row, a request an existing row already holds is named in one line, and Done when is the approved row. README's entry table and sprint paragraph say the same. Version 0.15.1.
+
+Dry run of the router's state read by hand, `greenfield-with-plan` copied to a scratch folder and made a git repo with no remote, request "add due dates to todos", no entry named:
+
+| | |
+|---|---|
+| State | brief and architecture TRD committed on `main`, no `docs/trd.md`, no legacy files; suite run once: `ℹ tests 1 / ℹ pass 1 / ℹ fail 0`, exit 0; open plan `docs/plans/sprint-01-todo-api.md` with Tasks 2 and 3 unchecked; `task-worktree.sh main` exit 1; no entry named |
+| Rows | Legacy layout no; Brief without architecture TRD no; Replan no (due dates add a story, they block no task of Sprint 01's PRD); Entry named no; Task worktree no; bug no; `change` no; the new row matches |
+| Entry | `feature`, step 1: the owner's words to `docs/inputs/`, a short Q&A, a proposed roadmap row 2 after Sprint 01; then the Open plan row shows the board and dispatches Tasks 2 and 3 |
+| Before | the Open plan row matched first and the request was dropped |
+
+Two variants on the same copy: "an unknown id should return false instead of throwing" reverses AC2.2, which Task 2 builds, so the Replan row still wins; with every plan step ticked and the PRD `approved`, the state is Sprint under review and the new row wins before the review, which then runs. `/fabreak:feature add due dates` with the plan open takes the Entry named row, and `feature`'s When now runs only step 1.
+
+Not changed: in a task worktree the Task worktree row still wins for a new-behaviour request, as it does for a bug or a `change`.
+
+## Manual handoff, 0.16.0
+
+2026-12-17. Disposable Git copies of `greenfield-with-plan` and `legacy-no-context` on local `main`. The original fixtures stayed unchanged.
+
+### Routing by hand
+
+| Request | Observed state and route | First stop |
+|---|---|---|
+| Either resume command, no record | `list` returned `main` and the Sprint 01 plan for the todo API, only `main` for invoicing. Neither had a progress file. | Show hints and offer ordinary routing before running the suite. |
+| `$fabreak task docs/plans/sprint-01-todo-api.md 2` | The brief and architecture TRD exist. Task 1 is ticked, Task 2 is open. Follow handoff.md and board.md for Task 2. | Permission round. Task 3 waits on Task 2. |
+| `/fabreak:fix` for invoice rounding | No brief, legacy files, plan or remote. Local suite passed one test. The named entry reaches fix. | Obtain permission before dispatch. A standalone record needs the report and acceptance checks. |
+| Add due dates to todos in Claude | The local suite passed one test. The main checkout failed the task-worktree match. Two unchecked tasks remain in the approved sprint. | Route to feature step 1 for the future roadmap before normal board dispatch. |
+
+### Simulated switches and host
+
+The helper, Git and Node ran locally. The clients' choices, grants, review passes and host responses were simulated. In both Claude → Codex → Claude and Codex → Claude → Codex, the unfinished unknown-ID test survived two claims in a worktree with a space in its path. HEAD, index, unstaged diff, unrelated untracked file and private progress stayed unchanged through discovery and takeover. Completing the test gave one pass and two failures. Implementation turned all three tests green without duplicating the first commit.
+
+A cutoff after opening PR 7 reused the same request. Fresh review passes on unchanged and changed heads brought the count to three. No grant traveled with the record. A local fast-forward stood in for the host merge. With the worktree removed before recording, a confirmed claim allowed one tick with metrics. A further interruption after that tick needed only completion. Task 3 had no branch or edits, and no checkpoint was tracked.
+
+After takeover of a merged release fix, the previous writer could no longer create the backport. The current writer created it with `start claude <parent-revision> <parent-token>`. The child stored neither parent token. A simulated cutoff left the merged parent and waiting child visible in `list`. Selecting the child led back to the parent ID. The helper rejected child claims and saves, then rejected child removal while the parent was still listed as done. After finishing the parent the original backport could be claimed and updated. A duplicate start failed.
+
+With Task 2 in two plans, the Sprint 02 board showed Sprint 01's branch when it was the only candidate, then no branch when both existed. The exact plan path and task number in `list` distinguished the two. From Sprint 02's worktree a dry run for Sprint 01 targeted the verified repository, PR 7 and reviewed SHA, with the same PR for confirmation. Both worktrees remained intact. Only local CLI help and command templates were checked. No host request ran.
+
+### Client checks
+
+Claude Code initialization listed `fabreak:resume` once. Codex listed one enabled `fabreak` skill with the README installation. Linking directly into the Claude plugin checkout exposed `fabreak:fabreak` instead. The separate package, symlink resolution with spaces, existing-link guard, removal and refresh passed.
+
+### Live takeover
+
+In the disposable todo API worktree, Codex CLI received `$fabreak resume` with a seeded Claude record. It completed the unfinished first test assertion and verified the expected failure. `node --test` reported one pass, one failure (`completeTodo is not a function`) and exit 1. The checkpoint reached revision 5 with no production edits or commit. One ephemeral subagent launch reported an error before recovery. The Claude CLI hit its usage limit before it could take over. The Codex checkpoint stayed at revision 5, so the live return remains unverified.
+
+## Standalone Codex workflows
+
+On 2026-12-17 the README installer ran in disposable homes with spaces in the source and install paths. Bash and Zsh each passed installation, update, removal and reinstallation. The Codex app server listed one enabled `fabreak` and no discovery errors. The installed package contained the shared router, roles and workflows without the Claude plugin manifest. Installer tests ran with an empty PATH.
+
+### Routing checks
+
+The first two rows used live Codex CLI sessions in read-only mode. A separate reviewer followed the installed skill on the other fixture copies, checked Git and ran the local suite. Each of the four repositories with code passed one test with exit 0. The dry runs left all five checkouts clean.
+
+| Request | Fixture | Route and first stop |
+|---|---|---|
+| `$fabreak new --grill` for a todo API | new-empty | Codex runtime, shared router, new, Sprint Brief and the input template. Stopped at the first product question. |
+| `$fabreak bootstrap` | legacy-no-context | The named entry took priority over takeover. Asked about CI and weekday triage. Identified AGENTS.md, `$fabreak triage` and the Codex registration command without writing or scheduling. |
+| `$fabreak` | greenfield-with-plan | Open plan, board, permission round. Task 2 was eligible. Task 3 depended on it. |
+| `$fabreak feature Add due dates` | greenfield-with-plan | Feature step 1, stop before saving input for the roadmap. The approved sprint retained its scope. |
+| `$fabreak` | legacy-layout and single-trd | Migrate, inventory old paths or the single TRD, ask about the two unfinished tasks before moving records. |
+| `$fabreak` | legacy-no-context | Takeover, stop before dispatching the code map and retroactive architecture TRD. |
+
+### Installed boards
+
+In a separate Codex home, registering the same project twice produced one line in `repos.md`. The installed project board and portfolio both served on temporary loopback ports. Each health check returned API 6 and the expected root. The portfolio included the registered project. Both pages included the Codex restart command. The test stopped both servers and found no Claude data directory.
+
+### Live Codex takeover
+
+On another copy of legacy-no-context, Codex CLI ran `$fabreak takeover` through step 1 with a separate Fullstack Engineer and Security Engineer. They produced a code map, two draft ADRs and an architecture TRD with four proposed security controls and four abuse cases. The CTO corrected the draft status and removed a premature link to the future brief. The CLI reported a subagent hook warning about the ephemeral parent transcript. Both assignments completed. The local suite passed one test with exit 0 and the document check reported `4 drafts checked, all links resolve` with exit 0. Only the four untracked drafts remained. The run stopped before the product interview, without commits or publishing. A full sprint and release were outside this live check.
+
+## Project documents under docs/fabreak/
+
+On 2026-12-18 a script installed the Codex package in a disposable home with spaces in its path and inspected copies of all five fixtures in fresh Git repositories. These were local checks of the shared routing rules, board loader and handoff CLI. No live client session ran. Each fixture with code passed one Node test with exit 0.
+
+| Fixture | Route and first stop |
+|---|---|
+| new-empty | New, before collecting input for the brief. |
+| greenfield-with-plan | Open plan in `docs/fabreak/plans/`, before the permission round. Tasks 2 and 3 remained open. |
+| single-trd | Migrate, before asking when to move the records and split the product TRD. |
+| legacy-layout | Migrate, before confirming ownership of the early plans and specs. The board skipped the Superpowers folder. |
+| legacy-no-context | Takeover, before dispatching the code map. |
+
+A separate copy of greenfield-with-plan recreated the flat layout with an unrelated guide and Superpowers plan. A simulated move with `git mv` and updated links preserved the owner's input and both unrelated files byte for byte. The board and handoff discovery found the same sprint plan before and after the move, with tasks 2 and 3 open. The project document links resolved.
+
+## Specialist dispatch and task context
+
+On 2026-12-18 a local script validated the Claude Code job combinations from the checkout and the Codex combinations from a disposable installation with spaces in its path. It rendered implementation, security review and QA e2e instructions for each client. All five fixture copies stayed clean.
+
+In the greenfield fixture, the script selected Task 2 from a pinned commit. The checkout and installed context helpers produced identical JSON. Task 1 appeared as a completed dependency, all four coverage IDs matched and Task 3 stayed out of the task text. The run stopped before dispatch or writer transfer. These checks exercised local scripts only. No live model sessions, remote host actions or token billing were simulated.
+
+## Handoff trim, 0.20.0
+
+Live runs of 0.19.0 on a disposable copy of greenfield-with-plan with a private remote, on 2026-12-20. These were real client sessions with real pull requests.
+
+| Run | Result |
+|---|---|
+| Sprint in Claude Code (two tasks, sprint review, retro) | Three PRs merged in about 26 minutes. 30 checkpoint writes. One engineer save was rejected with `Invalid patch` and no field name, and the engineer stopped before pushing. |
+| Claude Code to Codex, engineer stopped mid-task | The record said step 1 at the base commit. The branch held all five steps in one commit. Codex trusted Git, made no second commit, opened the PR, merged it and finished the record. |
+| Codex to Claude Code, fix stopped at a local commit | Record, Git and host agreed. One claim, PR, one full review pass, merge and finish. 15 checkpoint writes. The engineer's first save used phase `verify`, was rejected and the engineer stopped. The owner's stop condition sat in the immutable `acceptance` list and clashed with the entry's own completion rule. |
+
+Change: the CTO is the only writer and saves at dispatch, each worker return, each completed review pass, merge confirmation and done. Workers keep step marks and `Note:` lines in the progress file, for every writer job on both clients. `handoff.py` names the rejected field and the accepted values on stderr. A session's stop conditions go in `limits`, which a claim clears. Recovery hints leave out finished plans and branches whose merge would change nothing.
+
+Checked with `python3 -m pytest -q tests` (120 passed) and `scripts/instructions.py --check` for both providers.
+
+Live run of 0.20.0 on the same repository, on 2026-12-20, one sprint of two tasks across three sessions:
+
+| Leg | Result |
+|---|---|
+| Claude Code starts the sprint | Task 1 went from dispatch to a merged PR in about 4 minutes with 7 checkpoint writes, all accepted. No specialist ran `handoff.py`. The session was then killed while the Task 2 engineer was building. Left behind: a record at revision 1 in `dispatch`, unbound, a branch with no commits and no worktree. |
+| Codex resumes | Asked the owner to confirm a single writer because other sessions still had the repository open. Restarted Task 2 from the plan, ran one fix round after its own review, opened a draft PR and stopped at the owner's limit "Stop before merge", stored in `limits`. |
+| Claude Code resumes, after an unreviewed commit was pushed to the PR from outside | The commit broke `clearCompleted` for adjacent completed todos while the suite stayed green. The CTO stopped before claiming, reported the commit and the exact defect, and showed the stored limit as information. After the owner's go-ahead: one fix round with a failing test first, a full second review, merge, record commit and finish. 21 tests pass on the default branch and no record remains. |
+
+Found in this run and fixed after it: recovery hints still listed the local default branch, a squash-merged branch whose files changed again later, and empty leftover branches. They now come back empty on that repository. The guide now says the record stays in `dispatch` until the first worker returns.
+
+Changed after this run as 0.20.1, guides only and not yet run live: the CTO no longer edits the client's permission settings when merge is granted. The PR or MR body is defined once in `hosting.md`, and review findings graded `nit` or `pre_existing` stay out of it. The Security Engineer reads the diff with the worktree path in every command and uses the built-in skill only when the session's checkout is that worktree. A sprint with no `e2e` or `exploratory` idea takes its review evidence from the suite line without a QA dispatch. A resumed task whose build is finished and green is pushed and opened by the CTO without a new engineer. The README says who can start `/fabreak:resume`.
+
+Open: the fix round in the last leg took about 17 minutes for a one-line change and one test, not yet explained. Untested: parallel tasks, merge conflicts, two clients contending, the designer path, and sprint review after a resumed sprint.
+

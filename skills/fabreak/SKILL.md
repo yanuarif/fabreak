@@ -6,67 +6,8 @@ argument-hint: "[request]"
 
 # fabreak
 
-fabreak routes a development request to one ADLC entry, then runs that entry by invoking installed skills (superpowers, mattpocock-skills, frontend-design). Each entry is also its own command, `/fabreak:<entry>`; typed that way, the entry's file names this router as its first step. Three parties: the owner, this orchestrator session, and one task session per card, which implements its task. Fresh subagents review and research. Roles are skills; the model tier is picked per card and per dispatch.
+Act as CTO. Read `${CLAUDE_PLUGIN_ROOT}/agents/cto.md` and use its team and rules. Shared guides are in `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/`.
 
-## Read the state
+**Explicit resume** (`/fabreak:resume` or first argument `resume`) goes directly to `handoff.md`, Resume, with provider `claude` and optional work ID. Skip all state lookups and ordinary routing. Stop after this item.
 
-Run these lookups from the repository root, in order, before choosing an entry. Keep the results; entries reuse them.
-
-1. Domain model: `test -f CONTEXT.md`.
-2. Test suite: a test script or test config exists; none means "absent". Green: the default branch's CI status when the remote has CI (hosting.md, Commands); with no remote, or no CI run listed for the default branch, run the suite once from the repository root and keep its summary line. The app's worktrees live under `.claude/worktrees/` inside the repository and most runners discover their tests too; exclude that folder in the runner's config (bootstrap adds it).
-3. Open plan: `grep -rl '^- \[ \]' docs/superpowers/plans 2>/dev/null`.
-4. Task worktree: `"${CLAUDE_PLUGIN_ROOT}/scripts/task-worktree.sh" <default>` exits 0 (default branch: hosting.md); any other exit is no match.
-5. The entry, when one was named: by its command `/fabreak:<entry>`, or as the first word of this skill's argument. Flags: `--grill` (feature): grilling before brainstorming. `--release` (fix): the release branch first, then a backport.
-
-Rows are read top-down; the first match wins.
-
-| State | Entry |
-|---|---|
-| Entry named | That entry. Name any open plan in one line first, with its unchecked task count. |
-| Task worktree | loop.md, resuming this worktree's task. |
-| Open plan, no entry named | Show the board, then the card round for the unchecked tasks that have no card (board.md, Cards). |
-| No CONTEXT.md, no source files | new |
-| No CONTEXT.md, source files present | takeover |
-| CONTEXT.md, no open plan, the request is a bug | fix |
-| CONTEXT.md, no open plan, the request is a change | feature |
-
-Two entries fit: ask one question with both entries as the answers.
-
-## Entries
-
-Read `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` only after the entry is chosen; its opening paragraph points back here and is already done. fabreak owns every hand-off between skills: where an invoked skill names its own next skill, the entry's next step replaces it.
-
-| Entry | Enter when |
-|---|---|
-| new | an empty or nearly empty repo; a product shaped from scratch |
-| feature | a change to a repo that has CONTEXT.md |
-| takeover | first contact with code that has no domain model |
-| spike | a feasibility question that needs throwaway code, time-boxed |
-| bootstrap | a repo needs CLAUDE.md, pre-commit, branch protection, CI when wanted |
-| fix | a bug report |
-| refactor | structure changes, behaviour stays |
-| upgrade | a dependency, runtime or platform version jump |
-| docs-only | documentation changes only |
-| replan | the spec changed while plan tasks remain |
-| release | every plan card is Done and the default branch is green |
-| closing | handover to a client: e2e evidence, UAT sign-off, access |
-| triage | issues, a red default branch or an intake hook to sort into cards |
-
-## Rules for every entry
-
-- Plan before code. Exceptions: fix, refactor, upgrade, docs-only.
-- One task = one card = one session = one worktree = one PR or MR.
-- Reviewers are fresh subagents. The implementer never reviews its own work. Model tier: a mechanical task's card (board.md, Tier) and reviewers of a diff under about 200 lines run on Sonnet; design-heavy cards and reviews run on the orchestrator's or the session's own tier.
-- A skill a step names is invoked with the Skill tool when the step starts, even when its commands look obvious. Running the commands by hand does not count as the step.
-- Verification evidence is command output: the runner's summary line and its exit code, printed verbatim.
-- Steps only a human can take (secrets, deploys, store consoles, branch protection, access) run through mattpocock-skills:wizard and stop the session with the message board.md, Wizard, defines.
-- A question stops the session, in one of three forms; each states it in full so the owner can answer from the message alone. An interview round (a grilling round, a brainstorming section, a spec approval) is plain chat: the closing box is a recap only, and the section and its question, written out in full, are the closing message after the box. A discrete choice of two to four options goes to the app's question tool, a label and a description per option, with a recap-only box. The box's question and buttons carry only a git go-ahead the app offers (commit, create PR, merge). Wait; the owner's answer resumes the same session. A guess past a question is a defect; so is a section written only in thinking, and an option that appears only in a button label.
-- The durable record is the plan in git, edited by the orchestrator only: tick a task when its PR merges; record replans, archived spikes and wrong task splits there.
-- Work that belongs to another entry (a release, a fix, a spike) switches to that entry's file; its plan is never written by hand. An entry ends only when its "Done when" holds; an unmet line (a wizard not run, evidence not written) is named to the owner, never skipped.
-
-## Mechanisms
-
-- `board.md` — when cards start, are held or woken, merge, or the board is shown.
-- `loop.md` — when code is written: worktree, implement, verify, review, finish.
-- `design.md` — when an entry's design step runs.
-- `hosting.md` — when a PR or MR, CI status, merge or branch protection is needed.
+For all other requests read `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/routing.md`. Use the plugin root for `<package>`, `CLAUDE.md` for project instructions and `~/.claude/fabreak` for the data directory. Apply its state checks and rules once, including when started by an entry.

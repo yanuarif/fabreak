@@ -1,34 +1,31 @@
 ---
 name: feature
-description: "fabreak entry: a change to a repo that has CONTEXT.md."
+description: "fabreak entry: the next sprint of a product that has a brief."
 argument-hint: "[--grill] [request]"
 disable-model-invocation: true
 ---
 
 # feature
 
-Entry `feature` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `feature` as the argument, then its rules for every entry. `board.md`, `loop.md` and `hosting.md` are in that folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
+Entry `feature` of fabreak. The router, `${CLAUDE_PLUGIN_ROOT}/skills/fabreak/SKILL.md`, runs first: its state read with `feature` as the argument, then its rules for every entry. This session is the CTO (`${CLAUDE_PLUGIN_ROOT}/agents/cto.md`). `documents.md`, `sprint.md`, `board.md`, `loop.md`, `design.md` and `hosting.md` are in the router's folder. Another entry is `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md`. Request and flags: $ARGUMENTS
 
 ## When
 
-A change to a repo that has `CONTEXT.md` and no open plan for this change. Named without `CONTEXT.md`: one question first, whether `takeover` was meant.
+A product that has `docs/fabreak/brief.md` and no open plan: the request is the next roadmap row, or new behaviour the owner asks for now (a refactor, an upgrade or docs only is `change`). With an open plan or a sprint under review, only step 1 runs: scope locks when the PRD is approved (`sprint.md`), so the request becomes a roadmap row for a later sprint and the running sprint goes on; a request that blocks the running sprint is `sprint.md`, Replan, instead. Named without a brief: one question first, whether `takeover` (code present) or `migrate` (a legacy layout) was meant.
 
 ## Steps
 
-1. `--grill` only: mattpocock-skills:grilling on the feature.
-2. superpowers:brainstorming, narrowed to this feature. It reads `CONTEXT.md` and `docs/adr/` (when present) first so the design uses the project's terms, and writes `docs/superpowers/specs/<date>-<feature>-design.md`, committed by brainstorming itself; fabreak's step 3 follows. The design step: once the owner picks an approach and before the spec is written, `design.md`, next to the router, runs when the feature has screens; done when the owner approved the canvas and the spec has a Screens section with its URL and artboards.
-3. mattpocock-skills:domain-modeling: new terms into `CONTEXT.md`, decisions into `docs/adr/`. A spec that introduces no term and no decision skips this step.
-4. superpowers:writing-plans: `docs/superpowers/plans/<date>-<feature>.md`. A task that builds or changes a screen names the canvas URL and its artboards from the Screens section.
-5. board.md: the card round, then one card per task.
+1. **Roadmap** — The request matches the next roadmap row: that row is this sprint (with a sprint running, the row is named to the owner in one line and nothing changes). A request the roadmap does not hold: save the owner's words to `docs/fabreak/inputs/<date>-<slug>.md`, run a short Q&A round on it (`sprint.md`, Brief, step 2), and propose the brief's change: a new row (or a split into several, each a vertical slice), placed in the order the owner picks, after the running sprint's row when one runs. The change goes into the brief's Changes section on the owner's approval; record commit. Done when the request's roadmap row exists and is approved.
+2. **Sprint** — `sprint.md`: Planning, Build, Review and Retro for that row. A sprint whose design needs a one-way door Sprint 0 did not plan for gets its ADR and the owner's approval in Planning step 6.
 
 ## Artifacts
 
-The spec (with its Screens section and canvas when the feature has screens), the plan, and any new entries in `CONTEXT.md` and `docs/adr/`.
+The input and the brief's Changes section when the roadmap changed, the sprint's PRD and plan, the sprint TRD and any new ADRs, the architecture TRD after the fold, the sprint's evidence and retro.
 
 ## Stop asking when
 
-The spec's last section is approved.
+The roadmap row, the PRD and the sprint TRD are approved; then the sprint review. With a sprint running, the roadmap row is approved.
 
 ## Done when
 
-The plan is committed on the default branch and every task has a card. Code is written only by a card in run state.
+The sprint's review is done and its retro committed; with a sprint running, step 1's Done when. Code is written only by engineers and QA.
