@@ -12,11 +12,12 @@ DESIGNER = "ui-ux-designer"
 WORKTREE = "1. Worktree and branch"
 PROGRESS = "2. Progress file"
 VERIFY = "5. Verify"
+E2E_SCOPE = "E2e scope"
 PR = "6. Pull request"
 FOLLOW_UP = "7. Later messages from the CTO"
 BUILD = (WORKTREE, PROGRESS, "3. Build it test first",
-         "4. When something fails unexpectedly", VERIFY, PR, FOLLOW_UP)
-OPERATIONS = (WORKTREE, VERIFY, PR, FOLLOW_UP, "Bootstrap, release or cherry-pick")
+         "4. When something fails unexpectedly", VERIFY, E2E_SCOPE, PR, FOLLOW_UP)
+OPERATIONS = (WORKTREE, VERIFY, E2E_SCOPE, PR, FOLLOW_UP, "Bootstrap, release or cherry-pick")
 JOBS = {
     ENGINEER: {
         "implement": BUILD,
@@ -107,6 +108,8 @@ def compose(provider, role, job, ui=False):
         add_role(role, "")
         if job in {"docs", "e2e"}:
             add_role(ENGINEER, WORKTREE, PROGRESS)
+        if job == "e2e":
+            add_role(ENGINEER, E2E_SCOPE)
         add_role(role, *JOBS[role][job])
         if ui:
             add_role(ENGINEER, "UI")

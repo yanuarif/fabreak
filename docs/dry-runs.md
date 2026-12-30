@@ -371,3 +371,10 @@ Changed after this run as 0.20.1, guides only and not yet run live: the CTO no l
 
 Open: the fix round in the last leg took about 17 minutes for a one-line change and one test, not yet explained. Untested: parallel tasks, merge conflicts, two clients contending, the designer path, and sprint review after a resumed sprint.
 
+## Changes: tiered e2e runs
+
+Date: 2026-12-30. In a live project, engineers repeated a full browser suite of more than 20 minutes for small changes, because the verify step asked for the whole test suite after every commit, fix round and rebase. Changed as 0.21.0: the verify step runs the whole unit and integration suite, and only the e2e files that cover the change. The full e2e suite runs when a shared path changes, for an upgrade, at the sprint review and before a release. `bootstrap` writes the rule and the shared paths into `CLAUDE.md`, and keeps e2e out of the pre-commit hook and the PR job in CI.
+
+The cost: a regression outside the chosen files can stay on the default branch until the sprint review or the release. The spec check therefore reads the engineer's choice against the diff.
+
+Guides and instruction composition only, covered by `tests/test_instructions.py`. Not yet run live.

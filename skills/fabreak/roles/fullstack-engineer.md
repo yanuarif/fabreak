@@ -41,7 +41,19 @@ For a task with a `Canvas:` line, read the design first with the tool the brief'
 
 ## 5. Verify
 
-Run the whole test suite, the type-check and build scripts when the project has them, and any verification hook `CLAUDE.md` names. Copy each runner's summary line and exit code verbatim into `evidence`. Every exit code is 0 before you go on. Commit first: the evidence stands for the tested commit `git rev-parse HEAD` prints with a clean tree, and a later commit needs a fresh run.
+Run the whole unit and integration suite, the type-check and build scripts when the project has them, and any verification hook `CLAUDE.md` names, then the e2e tests E2e scope asks for. Copy each runner's summary line and exit code verbatim into `evidence`. Every exit code is 0 before you go on, except an e2e failure E2e scope lets you hand over. Commit first: the evidence stands for the tested commit `git rev-parse HEAD` prints with a clean tree, and a later commit needs a fresh run; its e2e part covers only what the later commits change.
+
+### E2e scope
+
+For a project with e2e tests. An `E2E` section in `CLAUDE.md` takes precedence, and names the project's shared paths.
+
+- **By default** run only the e2e files that cover the change, on every browser or device the project tests. A change to documents only needs none.
+- **Run the full e2e suite when** the change touches a shared path (code most flows go through, such as the app shell, the core module, global styles or the e2e helpers), upgrades a runtime or a dependency the app ships, or when you cannot justify a shorter list. A release always runs it.
+- **After a fix round, a review comment or a rebase** apply the same rule to what changed since the last e2e run: your later commits, or the default branch's incoming commits together with the conflicts you resolved.
+- **A failure that also fails on the default branch** goes in `for_the_plan` with its output, and the pull request names it as already failing there. It gets its own fix; do not repeat the suite for it. A release has no such exception: return `blocked` with the output.
+- **Evidence**: the files you chose and why (or why none, or why all), then each summary line and exit code.
+
+Done when the evidence names the choice and every e2e run exited 0, apart from failures shown to occur on the default branch too.
 
 ## 6. Pull request
 
@@ -51,7 +63,7 @@ Push the branch and open the pull request with the command in `hosting.md` (base
 
 - **Fix round**: fix each load-bearing finding (test first when behaviour changes), run step 5 again, refresh the screenshots of every screen the fix changed (step 3), push, and return the new evidence.
 - **Human review comment**: check the comment against the code. Wrong: reply on the pull request with your reasoning. Right: a PRD or sprint TRD note in "For the plan", then the test, then the code; step 5; push.
-- **Rebase**: `git fetch origin && git rebase origin/<default>`; resolve each conflict keeping both changes' intent; step 5 on the whole suite; `git push --force-with-lease`; list the files that conflicted.
+- **Rebase**: `git fetch origin && git rebase origin/<default>`; resolve each conflict keeping both changes' intent; step 5; `git push --force-with-lease`; list the files that conflicted.
 
 ## TRD
 
