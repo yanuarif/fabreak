@@ -66,7 +66,7 @@ class Instructions(unittest.TestCase):
             text = self.run_job("fullstack-engineer", "implement", provider=provider)
             self.assertEqual(text, self.run_job("fullstack-engineer", "implement", provider=provider))
             for rule in ("failing test first", "Every id", "After three fix attempts",
-                         "whole test suite", "Human review comment", "force-with-lease",
+                         "whole unit and integration suite", "Human review comment", "force-with-lease",
                          "Never run `handoff.py`", "Note: question:", "tested commit",
                          "Shared stack", "for_the_plan", "exit code"):
                 self.assertIn(rule, text)
@@ -77,6 +77,18 @@ class Instructions(unittest.TestCase):
             self.assertEqual(text.count("## Result"), 1)
             self.assertIn("playwright screenshot", self.run_job(
                 "fullstack-engineer", "implement", "--ui", provider=provider))
+
+    def test_e2e_scope_reaches_everyone_who_runs_e2e(self):
+        for provider in ("claude", "codex"):
+            for role, job in (("fullstack-engineer", "implement"), ("fullstack-engineer", "fix"),
+                              ("fullstack-engineer", "change"), ("fullstack-engineer", "release"),
+                              ("qa-engineer", "e2e")):
+                text = self.run_job(role, job, provider=provider)
+                for rule in ("only the e2e files that cover the change", "Run the full e2e suite when",
+                             "documents only", "also fails on the default branch",
+                             "A release has no such exception"):
+                    self.assertIn(rule, text)
+            self.assertIn("full e2e suite", self.run_job("qa-engineer", "sprint-review", provider=provider))
 
     def test_reviewers_are_independent(self):
         for provider in ("claude", "codex"):
