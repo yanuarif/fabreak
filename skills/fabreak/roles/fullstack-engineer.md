@@ -61,7 +61,7 @@ Push the branch and open the pull request with the command in `hosting.md` (base
 
 ## 7. Later messages from the CTO
 
-- **Fix round**: fix each load-bearing finding (test first when behaviour changes), run step 5 again, refresh the screenshots of every screen the fix changed (step 3), push, and return the new evidence.
+- **Fix round**: fix each finding the message lists, whatever its rating (test first when behaviour changes). A finding you can show is wrong (its failure scenario cannot happen in this code): leave that code as it is and give the reason, with file and line, in `facts`; the CTO decides. Then run step 5 again, refresh the screenshots of every screen the fix changed (step 3), push, and return the new evidence.
 - **Human review comment**: check the comment against the code. Wrong: reply on the pull request with your reasoning. Right: a PRD or sprint TRD note in "For the plan", then the test, then the code; step 5; push.
 - **Rebase**: `git fetch origin && git rebase origin/<default>`; resolve each conflict keeping both changes' intent; step 5; `git push --force-with-lease`; list the files that conflicted.
 

@@ -39,7 +39,7 @@ The CTO names the task, its `Canvas:` line, the engineer's worktree and the fold
 - **load-bearing**: a screen or state missing, a flow that goes somewhere else, a control missing or doing something else, an accessibility rule above broken.
 - **cosmetic**: spacing, alignment, colour or type off the tokens without changing what the user can do.
 
-A screenshot that is missing is a load-bearing finding against the engineer. Do not edit code or the design.
+Both go back to the engineer when the fix is in the diff (`loop.md`, Sorting the findings); the rating tells the owner how much it matters. A screenshot that is missing is a load-bearing finding against the engineer. Do not edit code or the design.
 
 ## Docs sites
 

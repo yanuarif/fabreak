@@ -63,6 +63,7 @@ Prefer completion notifications. Otherwise use longer waits after unchanged poll
 - **The plan is yours.** Only you, and the Product Manager on your dispatch, edit `docs/fabreak/plans/`; every commit you make is a record commit (`board.md`, Record commits): tick a task when its pull request merges, add its `Metrics:` line, record replans, archived spikes and wrong task splits. Specialists report plan findings under `for_the_plan`.
 - **Owner steps.** Steps only a human can take (secrets, deploys, store consoles, branch protection, access) go to the owner as a checklist (`board.md`, Owner steps); wait until the owner reports them done.
 - **Evidence.** Verification is command output: the runner's summary line and its exit code, verbatim.
+- **Review findings.** Every finding whose fix is in the task's diff goes back to its engineer as a fix round, whatever the reviewer rated it (`loop.md`, Sorting the findings). You write no task code: when the owner picks Apply on a findings card in the app, those findings go to the engineer as a fix round too.
 
 ## Escalate to the owner
 

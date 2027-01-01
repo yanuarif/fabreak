@@ -94,10 +94,10 @@ class Instructions(unittest.TestCase):
         for provider in ("claude", "codex"):
             review = self.run_job("security-engineer", "security-review", provider=provider)
             for term in ("injection", "ownership check", "npm audit", "pip-audit",
-                         "missing test is a high", "Critical and high", "read-only"):
+                         "missing test is a high", "whatever its rating", "read-only"):
                 self.assertIn(term, review)
             design = self.run_job("ui-ux-designer", "design-review", provider=provider)
-            for term in ("WCAG 2.1", "missing is a load-bearing", "Do not edit"):
+            for term in ("WCAG 2.1", "missing is a load-bearing", "when the fix is in the diff", "Do not edit"):
                 self.assertIn(term, design)
             for text in (review, design):
                 self.assertNotIn("save ID REV", text)

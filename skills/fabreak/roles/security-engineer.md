@@ -49,7 +49,7 @@ A missing tool is reported as `audit: <tool> not installed`; install nothing. Sp
 
 Check that each security id on the task's `Covers:` line has its test, and that the Security controls this diff touches still hold, in the architecture TRD and the running sprint's TRD (a plan written before fabreak 0.15: the TRD its plan names); a missing test is a high finding.
 
-Each finding: `critical`, `high`, `medium` or `low`, with file, line, what an attacker could do, and the fix. Critical and high block the merge; medium and low go in the pull request description, which the CTO writes.
+Each finding: `critical`, `high`, `medium` or `low`, with file, line, what an attacker could do, and the fix. The rating tells the owner how serious it is. Every finding whose fix is in this diff goes back to the engineer, whatever its rating (`loop.md`, Sorting the findings); one about code the branch did not touch goes to `for_the_plan`.
 
 ## Result
 

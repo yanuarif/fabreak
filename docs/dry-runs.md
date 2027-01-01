@@ -378,3 +378,13 @@ Date: 2026-12-30. In a live project, engineers repeated a full browser suite of 
 The cost: a regression outside the chosen files can stay on the default branch until the sprint review or the release. The spec check therefore reads the engineer's choice against the diff.
 
 Guides and instruction composition only, covered by `tests/test_instructions.py`. Not yet run live.
+
+## Changes: every fixable finding goes back to the engineer
+
+Date: 2027-01-02. In an earlier live run, in a product's first sprint, a code review rated four findings `nit`, and two of them were real defects in the task's diff. `loop.md` mapped the rating to cosmetic, so the CTO planned to merge and the owner had to ask for the fixes. Security findings rated `medium` or `low` and design findings rated `cosmetic` took the same path: written in the PR body and merged.
+
+Changed as 0.21.1: a reviewer's rating no longer decides who acts on a finding. `loop.md` step 2 keeps each rating and adds Sorting the findings: every finding whose fix is a change on the task's branch is load-bearing, whatever its rating. The CTO closes one without the engineer only as Wrong, Asked for, Outside the diff or Nothing to change, each with its reason in the PR or MR body. Step 3 sends the rating with each finding and lets the engineer show that a finding is wrong instead of changing the code. The code review never runs with `--fix` or `--comment`, and an Apply from the app's findings card is a fix round. `hosting.md` lists the closed findings in the body in place of the cosmetic ones, which replaces the 0.20.1 rule that kept `nit` and `pre_existing` findings out of it.
+
+The cost: more fix rounds per task, so a task reaches the two-round limit and the owner sooner. The `load-bearing` metric now counts every finding sent to the engineer.
+
+Guides only. Not yet run live: an engineer returning a finding as wrong, and a task that reaches the limit on low-rated findings alone.

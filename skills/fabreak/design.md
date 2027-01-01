@@ -29,7 +29,7 @@ A spike's UI question dispatches the designer with the spike's question and the 
 
 ## Design review
 
-loop.md, step 2, for a task with a `Canvas:` line whose diff changes a screen, when the brief has a `Design:` line (a plan from before fabreak 0.12 keeps the spec check's comparison with the canvas instead). Dispatch the designer for design review (`skills/fabreak/roles/ui-ux-designer.md`, Design review) with the task, its `Canvas:` line, the engineer's worktree and its screenshot folder. `load-bearing` findings go back to the engineer with the other reviews' findings; `cosmetic` ones go in the PR description. Done when the designer reported.
+loop.md, step 2, for a task with a `Canvas:` line whose diff changes a screen, when the brief has a `Design:` line (a plan from before fabreak 0.12 keeps the spec check's comparison with the canvas instead). Dispatch the designer for design review (`skills/fabreak/roles/ui-ux-designer.md`, Design review) with the task, its `Canvas:` line, the engineer's worktree and its screenshot folder. Its findings are sorted with the other reviews' findings (loop.md, Sorting the findings): one whose fix is in the diff goes back to the engineer, whatever its rating. Done when the designer reported.
 
 ## Words
 
